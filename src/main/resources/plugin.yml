@@ -1,0 +1,6 @@
+name: KetchupHomes
+version: '1.0'
+main: dev.rajce.ketchupHomes.KetchupHomes
+api-version: '1.21'
+authors: [ Lupino1 ]
+description: Simple and friendly plugin for homes
