@@ -1,6 +1,7 @@
 plugins {
     id 'java'
     id("xyz.jpenilla.run-paper") version "2.3.1"
+    id 'io.github.goooler.shadow' version '8.1.8'
 }
 
 group = 'dev.rajce'
@@ -16,16 +17,27 @@ repositories {
 
 dependencies {
     compileOnly("io.papermc.paper:paper-api:1.21.1-R0.1-SNAPSHOT")
+    implementation 'com.zaxxer:HikariCP:6.3.2'
 }
 
-tasks {
-    runServer {
-        // Configure the Minecraft version for our task.
-        // This is the only required configuration besides applying the plugin.
-        // Your plugin's jar (or shadowJar if present) will be used automatically.
-        minecraftVersion("1.21")
-    }
+
+
+
+shadowJar {
+    configurations = [project.configurations.runtimeClasspath]
+
+    relocate 'com.zaxxer.hikari', "${project.group}.libs.hikari"
+    relocate 'org.slf4j', "${project.group}.libs.slf4j"
+
+
+    archiveClassifier.set('')
 }
+
+
+tasks.assemble.dependsOn(shadowJar)
+tasks.jar.enabled = false
+
+
 
 def targetJavaVersion = 21
 java {
