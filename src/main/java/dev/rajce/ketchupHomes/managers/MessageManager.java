@@ -92,7 +92,6 @@ public class MessageManager {
         if (player == null || !player.isOnline()) return;
         String rawMessage = messagesConfig.getString(path);
         if (rawMessage != null) {
-            // Používá novou metodu translateColors vracející Component
             player.sendMessage(translateColors(getPrefix() + rawMessage));
         }
     }
@@ -101,32 +100,27 @@ public class MessageManager {
         if (player == null || !player.isOnline()) return;
         String rawMessage = messagesConfig.getString(path);
         if (rawMessage != null) {
-            // Odeslání action baru jako Component
             player.sendActionBar(translateColors(getPrefix() + rawMessage));
         }
     }
 
     public void sendMessage(Player player, String message) {
         if (message == null) return;
-        // sendMessage nyní přijímá Component z translateColors
         player.sendMessage(translateColors(message));
     }
 
     public void sendActionBar(Player player, String message) {
         if (message == null) return;
-        // sendActionBar nyní přijímá Component z translateColors
         player.sendActionBar(translateColors(message));
     }
 
     public void sendMessage(CommandSender sender, String message) {
         if (message == null) return;
-        // CommandSender na Paperu zvládne Component
         sender.sendMessage(translateColors(message));
     }
 
     public void broadcastMessage(String message) {
         if (message == null) return;
-        // Bukkit.broadcast odesílá Component všem hráčům
         Bukkit.broadcast(translateColors(message));
     }
 
@@ -135,7 +129,6 @@ public class MessageManager {
         String message = messagesConfig.getString(path);
         if (message != null) {
             message = replacePlaceholdersRaw(getPrefix() + message, placeholders);
-            // Odeslání zprávy s prefixem a placeholdery jako Component
             player.sendMessage(translateColors(message));
         }
     }
@@ -145,12 +138,11 @@ public class MessageManager {
         String message = messagesConfig.getString(path);
         if (message != null) {
             message = replacePlaceholdersRaw(getPrefix() + message, placeholders);
-            // Odeslání action baru jako Component
             player.sendActionBar(translateColors(message));
         }
     }
 
-    // Pomocná metoda pro nahrazení placeholderů v surovém Stringu
+
     private String replacePlaceholdersRaw(String message, Map<String, String> placeholders) {
         if (placeholders != null) {
             for (Map.Entry<String, String> entry : placeholders.entrySet()) {
@@ -166,33 +158,28 @@ public class MessageManager {
             sb.append(list.get(i));
             if (i < list.size() - 1) sb.append(" ");
         }
-        // Vrací String s § kódy, protože metoda vrací typ String
         return translateLegacy(sb.toString());
     }
 
     public String getMessageString(String key, String def) {
         String message = messagesConfig.getString(key);
-        // Vrací legacy String s § pro případy, kde je String vyžadován
         return (message != null) ? translateLegacy(message) : translateLegacy(def);
     }
 
     public String getMessage(String key) {
         String message = messagesConfig.getString(key);
         if (message == null) return null;
-        // Vrací legacy String pro zpětnou kompatibilitu tvých vnitřních metod
         return translateLegacy(getPrefix() + message);
     }
 
     public String replacePlaceholders(String message, Map<String, String> placeholders) {
         if (message == null) return null;
         String replaced = replacePlaceholdersRaw(message, placeholders);
-        // Vrací String s § kódy
         return translateLegacy(replaced);
     }
     public Component replacePlaceholdersAndColors(String message, Map<String, String> placeholders) {
         if (message == null) return null;
         String replaced = replacePlaceholdersRaw(message, placeholders);
-        // Vrací String s § kódy
         return translateColors(replaced);
     }
 
@@ -200,7 +187,6 @@ public class MessageManager {
         List<String> lore = new ArrayList<>();
         if (configLore != null) {
             for (String line : configLore) {
-                // Item lore vyžaduje String (§), proto translateLegacy
                 lore.add(translateLegacy(line));
             }
         }
@@ -211,17 +197,13 @@ public class MessageManager {
         List<String> lore = new ArrayList<>();
         if (configLore != null) {
             for (String line : configLore) {
-                // Placeholder nahrazení a následný převod na legacy String
                 lore.add(translateLegacy(replacePlaceholdersRaw(line, map)));
             }
         }
         return lore;
     }
 
-    public void removeColors(String message) {
-        // Tato metoda byla v tvém kódu String, ale MiniMessage má vlastní stripování
-        // Pokud ji nepotřebuješ pro specifický účel, MiniMessage.miniMessage().stripTags(msg) je lepší
-    }
+
 
     public void loadMessagesConfig() {
         messagesConfig = YamlConfiguration.loadConfiguration(messagesFile);
