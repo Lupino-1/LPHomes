@@ -3,7 +3,9 @@ package dev.rajce.ketchupHomes.managers;
 import dev.rajce.ketchupHomes.KetchupHomes;
 import dev.rajce.ketchupHomes.models.Home;
 import lombok.RequiredArgsConstructor;
+import org.bukkit.Bukkit;
 import org.bukkit.Location;
+import org.bukkit.entity.Player;
 
 import java.util.*;
 import java.util.concurrent.CompletableFuture;
@@ -43,11 +45,11 @@ public class HomesManager {
             return CompletableFuture.completedFuture(false);
         }
 
-        /*
+
         if (getHomeCount(uuid) >= limit) {
 
             return CompletableFuture.completedFuture(false);
-        }*/
+        }
 
         Home newHome = new Home(name, loc.getWorld().getName(), loc.getX(), loc.getY(), loc.getZ(), loc.getYaw(), loc.getPitch());
 
@@ -86,5 +88,27 @@ public class HomesManager {
     public Collection<Home> getHomes(UUID uuid) {
         Map<String, Home> playerHomes = homeCache.get(uuid);
         return (playerHomes != null) ? playerHomes.values() : Collections.emptyList();
+    }
+    public long getHomeCount(UUID uuid) {
+        Player player = Bukkit.getPlayer(uuid);
+        if( player ==null) return plugin.getConfig().getLong("default-limit");
+
+        String prefix = "ketchuphomes.limit.";
+
+        return player.getEffectivePermissions().stream()
+                .map(perm -> perm.getPermission().toLowerCase())
+                .filter(perm -> perm.startsWith(prefix))
+                .map(perm -> {
+                    try {
+
+                        return Long.parseLong(perm.substring(prefix.length()));
+                    } catch (NumberFormatException e) {
+
+                        return null;
+                    }
+                })
+                .filter(java.util.Objects::nonNull)
+                .max(Long::compare)
+                .orElse(plugin.getConfig().getLong("default-limit"));
     }
 }
