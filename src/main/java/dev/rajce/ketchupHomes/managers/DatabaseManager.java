@@ -76,9 +76,7 @@ public class DatabaseManager {
         }
     }
 
-    /**
-     * Načte všechny domovy hráče asynchronně.
-     */
+
     public CompletableFuture<Map<String, Home>> loadHomesAsync(UUID uuid) {
         return CompletableFuture.supplyAsync(() -> {
             Map<String, Home> homes = new HashMap<>();
@@ -109,9 +107,6 @@ public class DatabaseManager {
         });
     }
 
-    /**
-     * Uloží nebo přepíše domov asynchronně.
-     */
     public CompletableFuture<Boolean> saveHomeAsync(UUID uuid, Home home) {
         return CompletableFuture.supplyAsync(() -> {
             // Použijeme INSERT místo REPLACE pro striktní kontrolu
@@ -138,20 +133,20 @@ public class DatabaseManager {
         });
     }
 
-    /**
-     * Smaže domov z DB asynchronně.
-     */
-    public void deleteHomeAsync(UUID uuid, String homeName) {
-        CompletableFuture.runAsync(() -> {
+    public CompletableFuture<Boolean> deleteHomeAsync(UUID uuid, String homeName) {
+        return CompletableFuture.supplyAsync(() -> {
             String sql = "DELETE FROM ketchup_homes WHERE uuid = ? AND home_name = ?";
             try (Connection conn = dataSource.getConnection();
                  PreparedStatement ps = conn.prepareStatement(sql)) {
 
                 ps.setString(1, uuid.toString());
                 ps.setString(2, homeName);
-                ps.executeUpdate();
+
+
+                return ps.executeUpdate() > 0;
             } catch (SQLException e) {
                 logger.error("Could not delete home " + homeName + " for " + uuid, e);
+                return false;
             }
         });
     }

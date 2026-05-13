@@ -17,13 +17,9 @@ public class HomesManager {
     private final KetchupHomes plugin;
     private final DatabaseManager databaseManager;
 
-    // Hlavní cache: UUID -> (Název homu -> Objekt Home)
     private final Map<UUID, Map<String, Home>> homeCache = new ConcurrentHashMap<>();
 
-    /**
-     * Asynchronně načte domovy z DB a uloží je do cache.
-     * Volá se v PlayerJoinEvent.
-     */
+
     public void loadPlayer(UUID uuid) {
         databaseManager.loadHomesAsync(uuid).thenAccept(loadedHomes -> {
             homeCache.put(uuid, new ConcurrentHashMap<>(loadedHomes));
@@ -31,11 +27,11 @@ public class HomesManager {
         });
     }
 
-    /**
-     * Okamžitě vymaže cache při odpojení hráče (Wipe).
-     */
     public void unloadPlayer(UUID uuid) {
         homeCache.remove(uuid);
+    }
+    public boolean exists(UUID uuid, String name) {
+        return getHome(uuid, name) != null;
     }
 
     public CompletableFuture<Boolean> createHome(UUID uuid, String name, Location loc, int limit) {
@@ -62,29 +58,27 @@ public class HomesManager {
         });
     }
 
-    /**
-     * Smaže domov z cache i z databáze.
-     */
-    public void deleteHome(UUID uuid, String name) {
-        Map<String, Home> playerHomes = homeCache.get(uuid);
-        if (playerHomes != null) {
-            playerHomes.remove(name.toLowerCase());
+    public CompletableFuture<Boolean> deleteHome(UUID uuid, String name) {
+        String lowerName = name.toLowerCase();
+
+        if (!exists(uuid, lowerName)) {
+            return CompletableFuture.completedFuture(false);
         }
 
-        databaseManager.deleteHomeAsync(uuid, name.toLowerCase());
+        return databaseManager.deleteHomeAsync(uuid, lowerName).thenApply(success -> {
+            if (success) {
+                Map<String, Home> playerHomes = homeCache.get(uuid);
+                if (playerHomes != null) playerHomes.remove(lowerName);
+            }
+            return success;
+        });
     }
 
-    /**
-     * Vrátí domov z cache (O(1) rychlost).
-     */
     public Home getHome(UUID uuid, String name) {
         Map<String, Home> playerHomes = homeCache.get(uuid);
         return (playerHomes != null) ? playerHomes.get(name.toLowerCase()) : null;
     }
 
-    /**
-     * Vrátí všechny domovy pro potřeby GUI.
-     */
     public Collection<Home> getHomes(UUID uuid) {
         Map<String, Home> playerHomes = homeCache.get(uuid);
         return (playerHomes != null) ? playerHomes.values() : Collections.emptyList();
