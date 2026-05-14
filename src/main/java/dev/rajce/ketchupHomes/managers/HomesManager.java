@@ -23,10 +23,18 @@ public class HomesManager {
     public void loadPlayer(UUID uuid) {
         databaseManager.loadHomesAsync(uuid).thenAccept(loadedHomes -> {
             homeCache.put(uuid, new ConcurrentHashMap<>(loadedHomes));
-            plugin.getLogger().info("Načteno " + loadedHomes.size() + " domovů pro " + uuid);
+
         });
     }
 
+    public void reload(){
+        databaseManager.close();
+        plugin.reloadConfig();
+        homeCache.clear();
+        databaseManager.initialize();
+        Bukkit.getOnlinePlayers().forEach(player -> loadPlayer(player.getUniqueId()));
+
+    }
     public void unloadPlayer(UUID uuid) {
         homeCache.remove(uuid);
     }

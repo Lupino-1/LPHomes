@@ -21,28 +21,52 @@ public class DatabaseManager {
     public DatabaseManager(KetchupHomes plugin) {
         this.plugin = plugin;
         this.logger = plugin.getSLF4JLogger();
+        initialize();
+    }
+
+    /** Setup database connection pool using HikariCP */
+
+
+    public void initialize(){
         setupDataSource();
         createTables();
     }
+
 
     private void setupDataSource() {
         HikariConfig config = new HikariConfig();
         boolean isRemote = plugin.getConfig().getBoolean("use-remote-database");
 
         if (isRemote) {
-            // Konfigurace pro MariaDB/MySQL
-            config.setJdbcUrl(plugin.getConfig().getString("url"));
-            config.setUsername(plugin.getConfig().getString("username"));
-            config.setPassword(plugin.getConfig().getString("password"));
+            String host = plugin.getConfig().getString("database.hostname");
+            int port = plugin.getConfig().getInt("database.port");
+            String database = plugin.getConfig().getString("database.name");
+            String user = plugin.getConfig().getString("database.username");
+            String pass = plugin.getConfig().getString("database.password");
+
+            String url = String.format("jdbc:mariadb://%s:%d/%s", host, port, database);
+
+            config.setJdbcUrl(url);
+            config.setUsername(user);
+            config.setPassword(pass);
             config.setDriverClassName("org.mariadb.jdbc.Driver");
+
+            config.setMaximumPoolSize(10);
+            config.setMinimumIdle(2);
+            config.setConnectionTimeout(30000);
+            config.setIdleTimeout(600000);
+            config.setMaxLifetime(1800000);
+
+            config.addDataSourceProperty("cachePrepStmts", "true");
+            config.addDataSourceProperty("prepStmtCacheSize", "250");
+            config.addDataSourceProperty("prepStmtCacheSqlLimit", "2048");
         } else {
-            // Konfigurace pro SQLite
             File dbFile = new File(plugin.getDataFolder(), "homes.db");
             if (!dbFile.getParentFile().exists()) dbFile.getParentFile().mkdirs();
 
             config.setJdbcUrl("jdbc:sqlite:" + dbFile.getAbsolutePath());
             config.setDriverClassName("org.sqlite.JDBC");
-            config.setMaximumPoolSize(1); // SQLite doporučuje 1 zápis naráz
+            config.setMaximumPoolSize(1);
         }
 
         config.setPoolName("KetchupHomes-Pool");
@@ -151,9 +175,12 @@ public class DatabaseManager {
         });
     }
 
+
+
     public void close() {
         if (dataSource != null && !dataSource.isClosed()) {
             dataSource.close();
+            logger.info("Database connection pool closed.");
         }
     }
 }

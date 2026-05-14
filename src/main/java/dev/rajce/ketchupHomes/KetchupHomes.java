@@ -1,15 +1,28 @@
 package dev.rajce.ketchupHomes;
 
+import dev.rajce.ketchupHomes.managers.DatabaseManager;
+import dev.rajce.ketchupHomes.managers.HomesManager;
+import dev.rajce.ketchupHomes.managers.MessageManager;
 import dev.rajce.ketchupHomes.models.Home;
+import lombok.Getter;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import org.bukkit.plugin.java.JavaPlugin;
 
 public final class KetchupHomes extends JavaPlugin {
 
+    private HomesManager homesManager;
+    private DatabaseManager databaseManager;
+    @Getter
+    private MessageManager messageManager;
+
+
     @Override
     public void onEnable() {
         // Plugin startup logic
+        this.messageManager = new MessageManager(this);
+        this.databaseManager = new DatabaseManager(this);
+        this.homesManager = new HomesManager(this,databaseManager);
 
 
 
@@ -21,5 +34,10 @@ public final class KetchupHomes extends JavaPlugin {
     @Override
     public void onDisable() {
         // Plugin shutdown logic
+        databaseManager.close();
+    }
+
+    public static KetchupHomes getInstance(){
+        return getInstance();
     }
 }
