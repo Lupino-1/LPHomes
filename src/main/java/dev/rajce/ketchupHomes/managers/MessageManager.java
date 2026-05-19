@@ -96,6 +96,14 @@ public class MessageManager {
         }
     }
 
+    public void sendMessageFromConfig(CommandSender commandSender, String path) {
+        if (commandSender == null) return;
+        String rawMessage = messagesConfig.getString(path);
+        if (rawMessage != null) {
+            commandSender.sendMessage(translateColors(getPrefix() + rawMessage));
+        }
+    }
+
     public void sendActionBarFromConfig(Player player, String path) {
         if (player == null || !player.isOnline()) return;
         String rawMessage = messagesConfig.getString(path);
@@ -123,7 +131,14 @@ public class MessageManager {
         if (message == null) return;
         Bukkit.broadcast(translateColors(message));
     }
-
+    public void sendMessageFromConfig(CommandSender commandSender, String path, Map<String, String> placeholders) {
+        if (commandSender == null ) return;
+        String message = messagesConfig.getString(path);
+        if (message != null) {
+            message = replacePlaceholdersRaw(getPrefix() + message, placeholders);
+            commandSender.sendMessage(translateColors(message));
+        }
+    }
     public void sendMessageFromConfig(Player player, String path, Map<String, String> placeholders) {
         if (player == null || !player.isOnline()) return;
         String message = messagesConfig.getString(path);

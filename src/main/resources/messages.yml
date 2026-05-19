@@ -1,0 +1,24 @@
+
+prefix: "&cHomes - "
+
+no-perm: "&cYou don't have permission to do this action."
+successful-teleport: "&aYou successfully teleported."
+time-left: "&cYou have %time% s before teleport. Do not move!"
+usage:
+  sethome: "&cUsage: /sethome <name>"
+  delhome: "&cUsage: /delhome <name>"
+  invalid-name: "&cThis name is invalid."
+  home: "&cUsage /home <name>"
+  #%limit%
+  limit: "&cYou reached your limit of homes %limit%"
+  #%name%
+  same-home: "&cYou already have this home."
+  #%name%
+  dont-exist: "&cHome %name% doesn't exist."
+
+
+cmd:
+  #%name%
+  created: "&aHome %name% successfully created."
+  #%name%
+  deleted: "&aHome %name% successfully deleted."

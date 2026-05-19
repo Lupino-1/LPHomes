@@ -2,6 +2,7 @@ package dev.rajce.ketchupHomes.commands;
 
 import dev.rajce.ketchupHomes.KetchupHomes;
 import dev.rajce.ketchupHomes.managers.HomesManager;
+import dev.rajce.ketchupHomes.managers.MessageManager;
 import lombok.RequiredArgsConstructor;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandExecutor;
@@ -9,18 +10,27 @@ import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
 
-@RequiredArgsConstructor
+import java.util.Map;
+
+
 public class DelHomeCommand implements CommandExecutor {
 
     private final KetchupHomes plugin;
     private final HomesManager homesManager;
+    private final MessageManager messageManager;
+
+    public DelHomeCommand(KetchupHomes plugin, HomesManager homesManager) {
+        this.plugin = plugin;
+        this.homesManager = homesManager;
+        this.messageManager = plugin.getMessageManager();
+    }
 
     @Override
     public boolean onCommand(@NotNull CommandSender sender, @NotNull Command command, @NotNull String label, @NotNull String[] args) {
         if (!(sender instanceof Player player)) return true;
 
         if (args.length < 1) {
-            player.sendMessage("§cUsage: /delhome <name>");
+            messageManager.sendMessageFromConfig(player,"usage.delhome");
             return true;
         }
 
@@ -29,9 +39,9 @@ public class DelHomeCommand implements CommandExecutor {
 
         homesManager.deleteHome(player.getUniqueId(), homeName).thenAccept(success -> {
             if (success) {
-                player.sendMessage("§aDomov §f" + homeName + " §abyl úspěšně smazán.");
+                messageManager.sendMessageFromConfig(player,"cmd.deleted", Map.of("name",homeName));
             } else {
-                player.sendMessage("§cTento domov neexistuje.");
+                messageManager.sendMessageFromConfig(player,"usage.dont-exist", Map.of("name",homeName));
             }
         });
 
