@@ -1,5 +1,7 @@
 package dev.rajce.ketchupHomes;
 
+import dev.rajce.ketchupHomes.listeners.PlayerJoinListener;
+import dev.rajce.ketchupHomes.listeners.PlayerLeaveListener;
 import dev.rajce.ketchupHomes.managers.DatabaseManager;
 import dev.rajce.ketchupHomes.managers.HomesManager;
 import dev.rajce.ketchupHomes.managers.MessageManager;
@@ -24,6 +26,8 @@ public final class KetchupHomes extends JavaPlugin {
         this.databaseManager = new DatabaseManager(this);
         this.homesManager = new HomesManager(this,databaseManager);
 
+        getServer().getPluginManager().registerEvents(new PlayerLeaveListener(homesManager),this);
+        getServer().getPluginManager().registerEvents(new PlayerJoinListener(homesManager),this);
 
 
 

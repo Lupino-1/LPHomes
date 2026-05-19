@@ -151,7 +151,7 @@ public class DatabaseManager {
                 ps.executeUpdate();
                 return true;
             } catch (SQLException e) {
-                // Pokud dům existuje, UNIQUE constraint hodí chybu
+
                 return false;
             }
         });
