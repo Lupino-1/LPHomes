@@ -131,7 +131,6 @@ public class HomesManager {
             public void run(TaskWrapper task) {
                 Player p = Bukkit.getPlayer(uuid);
 
-                // 1. Kontrola, zda je hráč stále online
                 if (p == null || !p.isOnline()) {
                     task.cancel();
                     result.complete(false);
@@ -144,7 +143,6 @@ public class HomesManager {
                         startLoc.getBlockZ() != currentLoc.getBlockZ() ||
                         !startLoc.getWorld().equals(currentLoc.getWorld())) {
 
-                    //p.sendMessage("§cTeleportace zrušena, pohnul jsi se!");
                     task.cancel();
                     result.complete(false);
                     return;
@@ -153,10 +151,8 @@ public class HomesManager {
 
                 if (timeLeft <= 0) {
 
-                    p.teleportAsync(destination).thenAccept(success -> {
-                        if (success) messageManager.sendMessageFromConfig(player,"successful-teleport");
-                        result.complete(success);
-                    });
+                    //if (success) messageManager.sendMessageFromConfig(player,"successful-teleport");
+                    p.teleportAsync(destination).thenAccept(result::complete);
                     task.cancel();
                     return;
                 }

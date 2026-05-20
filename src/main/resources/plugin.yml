@@ -14,7 +14,8 @@ commands:
   ketchuphomes:
     aliases:
       - homes
-
+  home:
+    permission: ketchuphomes.command.home
 permissions:
   ketchuphomes.command.sethome:
     default: not op
@@ -22,7 +23,17 @@ permissions:
     default: not op
   ketchuphomes.command.reload:
     default: op
+  ketchuphomes.command.home:
+    default: not op
   ketchuphomes.command.homes:
     default: not op
   ketchuphomes.command.homes.others:
+    default: op
+  ketchuphomes.limit.1:
+    default: op
+  ketchuphomes.limit.3:
+    default: op
+  ketchuphomes.limit.5:
+    default: op
+  ketchuphomes.limit.10:
     default: op

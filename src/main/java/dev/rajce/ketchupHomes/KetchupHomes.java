@@ -1,5 +1,9 @@
 package dev.rajce.ketchupHomes;
 
+import dev.rajce.ketchupHomes.commands.DelHomeCommand;
+import dev.rajce.ketchupHomes.commands.HomeCommand;
+import dev.rajce.ketchupHomes.commands.HomesCommand;
+import dev.rajce.ketchupHomes.commands.SetHomeCommand;
 import dev.rajce.ketchupHomes.listeners.PlayerJoinListener;
 import dev.rajce.ketchupHomes.listeners.PlayerLeaveListener;
 import dev.rajce.ketchupHomes.managers.DatabaseManager;
@@ -29,7 +33,10 @@ public final class KetchupHomes extends JavaPlugin {
         getServer().getPluginManager().registerEvents(new PlayerLeaveListener(homesManager),this);
         getServer().getPluginManager().registerEvents(new PlayerJoinListener(homesManager),this);
 
-
+        getCommand("ketchuphomes").setExecutor(new HomesCommand(this,homesManager));
+        getCommand("home").setExecutor(new HomeCommand(this,homesManager));
+        getCommand("sethome").setExecutor(new SetHomeCommand(this,homesManager));
+        getCommand("delhome").setExecutor(new DelHomeCommand(this,homesManager));
 
 
 

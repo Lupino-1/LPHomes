@@ -3,6 +3,7 @@ prefix: "&cHomes - "
 
 no-perm: "&cYou don't have permission to do this action."
 successful-teleport: "&aYou successfully teleported."
+#%time%
 time-left: "&cYou have %time% s before teleport. Do not move!"
 usage:
   sethome: "&cUsage: /sethome <name>"
