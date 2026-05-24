@@ -3,8 +3,10 @@ prefix: "&cHomes - "
 
 no-perm: "&cYou don't have permission to do this action."
 successful-teleport: "&aYou successfully teleported."
+cancelled-movement: "&cYou canceled teleportation because you moved"
 #%time%
 time-left: "&cYou have %time% s before teleport. Do not move!"
+reload: "&aPlugin successfully reloaded."
 usage:
   sethome: "&cUsage: /sethome <name>"
   delhome: "&cUsage: /delhome <name>"
@@ -16,6 +18,9 @@ usage:
   same-home: "&cYou already have this home."
   #%name%
   dont-exist: "&cHome %name% doesn't exist."
+  manage: "&cUsage: /homes manage <player> "
+  #%player%
+  invalid-player: "&cPlayer %player% is not a valid player."
 
 
 cmd:

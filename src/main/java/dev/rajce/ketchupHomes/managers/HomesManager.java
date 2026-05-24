@@ -4,6 +4,7 @@ import dev.rajce.ketchupHomes.KetchupHomes;
 import dev.rajce.ketchupHomes.folia.FoliaRunnable;
 import dev.rajce.ketchupHomes.folia.TaskWrapper;
 import dev.rajce.ketchupHomes.models.Home;
+import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
@@ -17,6 +18,7 @@ import java.util.concurrent.ConcurrentHashMap;
 public class HomesManager {
 
     private final KetchupHomes plugin;
+    @Getter
     private final DatabaseManager databaseManager;
 
     private final MessageManager messageManager;
@@ -142,7 +144,7 @@ public class HomesManager {
                         startLoc.getBlockY() != currentLoc.getBlockY() ||
                         startLoc.getBlockZ() != currentLoc.getBlockZ() ||
                         !startLoc.getWorld().equals(currentLoc.getWorld())) {
-
+                    messageManager.sendMessageFromConfig(p, "cancelled-movement");
                     task.cancel();
                     result.complete(false);
                     return;
@@ -152,7 +154,13 @@ public class HomesManager {
                 if (timeLeft <= 0) {
 
                     //if (success) messageManager.sendMessageFromConfig(player,"successful-teleport");
-                    p.teleportAsync(destination).thenAccept(result::complete);
+                    p.teleportAsync(destination).thenAccept(success ->{
+
+                        if(success)messageManager.sendMessage(player,"successful-teleport");
+
+                        result.complete(success);
+                        }
+                    );
                     task.cancel();
                     return;
                 }
@@ -168,4 +176,5 @@ public class HomesManager {
         if(name.equalsIgnoreCase("reload")) return false;
         return name.matches("^[a-zA-Z0-9_]{1,16}$");
     }
+
 }

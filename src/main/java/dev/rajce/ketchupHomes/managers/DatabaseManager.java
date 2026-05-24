@@ -32,46 +32,67 @@ public class DatabaseManager {
         createTables();
     }
 
-
     private void setupDataSource() {
-        HikariConfig config = new HikariConfig();
-        boolean isRemote = plugin.getConfig().getBoolean("use-remote-database");
+        boolean isRemote = plugin.getConfig().getBoolean("use-remote-database", false);
 
         if (isRemote) {
-            String host = plugin.getConfig().getString("database.hostname");
-            int port = plugin.getConfig().getInt("database.port");
-            String database = plugin.getConfig().getString("database.name");
-            String user = plugin.getConfig().getString("database.username");
-            String pass = plugin.getConfig().getString("database.password");
-
-            String url = String.format("jdbc:mariadb://%s:%d/%s", host, port, database);
-
-            config.setJdbcUrl(url);
-            config.setUsername(user);
-            config.setPassword(pass);
-            config.setDriverClassName("org.mariadb.jdbc.Driver");
-
-            config.setMaximumPoolSize(10);
-            config.setMinimumIdle(2);
-            config.setConnectionTimeout(30000);
-            config.setIdleTimeout(600000);
-            config.setMaxLifetime(1800000);
-
-            config.addDataSourceProperty("cachePrepStmts", "true");
-            config.addDataSourceProperty("prepStmtCacheSize", "250");
-            config.addDataSourceProperty("prepStmtCacheSqlLimit", "2048");
-        } else {
-            File dbFile = new File(plugin.getDataFolder(), "homes.db");
-            if (!dbFile.getParentFile().exists()) dbFile.getParentFile().mkdirs();
-
-            config.setJdbcUrl("jdbc:sqlite:" + dbFile.getAbsolutePath());
-            config.setDriverClassName("org.sqlite.JDBC");
-            config.setMaximumPoolSize(1);
+            try {
+                setupMariaDB();
+                // Test connection immediately
+                try (Connection conn = dataSource.getConnection()) {
+                    plugin.getSLF4JLogger().info("Connected to MariaDB successfully.");
+                    return;
+                }
+            } catch (Exception e) {
+                plugin.getSLF4JLogger().error("MariaDB connection failed! Falling back to SQLite. Error: " + e.getMessage());
+                if (dataSource != null && !dataSource.isClosed()) {
+                    dataSource.close();
+                }
+            }
         }
 
-        config.setPoolName("KetchupHomes-Pool");
+        setupSQLite();
+    }
+
+    private void setupMariaDB() {
+        HikariConfig config = new HikariConfig();
+
+        String host = plugin.getConfig().getString("database.hostname", "localhost");
+        int port = plugin.getConfig().getInt("database.port", 3306);
+        String database = plugin.getConfig().getString("database.name", "minecraft");
+        String user = plugin.getConfig().getString("database.username", "root");
+        String pass = plugin.getConfig().getString("database.password", "");
+        String params = plugin.getConfig().getString("database.parameters", "");
+
+        if (!params.isEmpty() && !params.startsWith("?")) {
+            params = "?" + params;
+        }
+        String url = String.format("jdbc:mariadb://%s:%d/%s%s", host, port, database, params);
+
+        config.setJdbcUrl(url);
+        config.setUsername(user);
+        config.setPassword(pass);
+        config.setDriverClassName("org.mariadb.jdbc.Driver");
+
+        config.setMaximumPoolSize(10);
+        config.setConnectionTimeout(5000); // 5s timeout for fast fallback
+        config.setPoolName("KetchupHomes-MariaDB");
+
         this.dataSource = new HikariDataSource(config);
     }
+
+    private void setupSQLite() {
+        HikariConfig config = new HikariConfig();
+        File dbFile = new File(plugin.getDataFolder(), "homes.db");
+
+        config.setJdbcUrl("jdbc:sqlite:" + dbFile.getAbsolutePath());
+        config.setDriverClassName("org.sqlite.JDBC");
+        config.setMaximumPoolSize(1);
+        config.setPoolName("KetchupHomes-SQLite");
+
+        this.dataSource = new HikariDataSource(config);
+    }
+
 
     private void createTables() {
         boolean isRemote = plugin.getConfig().getBoolean("use-remote-database");
