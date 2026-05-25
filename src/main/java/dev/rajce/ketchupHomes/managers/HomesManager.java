@@ -153,11 +153,9 @@ public class HomesManager {
 
                 if (timeLeft <= 0) {
 
-                    //if (success) messageManager.sendMessageFromConfig(player,"successful-teleport");
+
                     p.teleportAsync(destination).thenAccept(success ->{
-
                         if(success)messageManager.sendMessage(player,"successful-teleport");
-
                         result.complete(success);
                         }
                     );

@@ -43,13 +43,7 @@ public class HomeCommand implements CommandExecutor {
             messageManager.sendMessageFromConfig(player,"usage.dont-exist", Map.of("name",homeName));
             return true;
         }
-        homesManager.teleportPlayer(player,home.getLocation(),plugin.getConfig().getInt("teleport-time")).thenAccept(success -> {
-            if (success) {
-                messageManager.sendMessageFromConfig(player,"successful-teleport");
-            } else {
-                // Zde logiku pro neúspěch (pohyb/odpojení)
-            }
-        });
+        homesManager.teleportPlayer(player,home.getLocation(),plugin.getConfig().getInt("teleport-time"));
 
 
 
