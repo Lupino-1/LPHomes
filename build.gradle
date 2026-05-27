@@ -2,7 +2,6 @@ plugins {
     id 'java'
     id("xyz.jpenilla.run-paper") version "2.3.1"
     id 'io.github.goooler.shadow' version '8.1.8'
-
 }
 
 group = 'dev.rajce'
@@ -10,37 +9,49 @@ version = '1.0'
 
 repositories {
     mavenCentral()
+
     maven {
         name = "papermc-repo"
         url = "https://repo.papermc.io/repository/maven-public/"
+    }
+
+    maven {
+        name = "okaeri-repo"
+        url = "https://repo.okaeri.cloud/releases"
+    }
+    
+    maven {
+        name = "jitpack-repo"
+        url = "https://jitpack.io"
     }
 }
 
 dependencies {
     compileOnly("io.papermc.paper:paper-api:1.21.1-R0.1-SNAPSHOT")
     implementation 'com.zaxxer:HikariCP:6.3.2'
+    implementation("dev.triumphteam:triumph-gui:3.1.13")
+
     compileOnly("org.projectlombok:lombok:1.18.36")
     annotationProcessor("org.projectlombok:lombok:1.18.36")
+    implementation("eu.okaeri:okaeri-configs-yaml-bukkit:6.1.0-beta.4")
+    implementation("eu.okaeri:okaeri-configs-serdes-bukkit:6.1.0-beta.4")
+
+
 }
-
-
-
 
 shadowJar {
     configurations = [project.configurations.runtimeClasspath]
 
+    relocate "dev.triumphteam.gui", "${project.group}.libs.gui"
     relocate 'com.zaxxer.hikari', "${project.group}.libs.hikari"
-    relocate 'org.slf4j', "${project.group}.libs.slf4j"
+    relocate 'eu.okaeri', "${project.group}.libs.okaeri"
 
 
     archiveClassifier.set('')
 }
 
-
 tasks.assemble.dependsOn(shadowJar)
 tasks.jar.enabled = false
-
-
 
 def targetJavaVersion = 21
 java {

@@ -17,6 +17,7 @@ public class PlayerJoinListener implements Listener {
     @EventHandler
     public void onPlayerJoin(PlayerJoinEvent event){
         Player player = event.getPlayer();
+
         homesManager.loadPlayer(player.getUniqueId());
     }
 

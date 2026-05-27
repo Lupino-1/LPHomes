@@ -34,9 +34,7 @@ public class HomesCommand implements CommandExecutor {
                 return true;
             }
 
-
             //Open menu
-
 
             return true;
         }
