@@ -1,9 +1,16 @@
 package dev.rajce.ketchupHomes.commands;
 
 import dev.rajce.ketchupHomes.KetchupHomes;
+import dev.rajce.ketchupHomes.configs.HomeGuiConfig;
+import dev.rajce.ketchupHomes.folia.FoliaManager;
 import dev.rajce.ketchupHomes.managers.HomesManager;
 import dev.rajce.ketchupHomes.managers.MessageManager;
+import dev.triumphteam.gui.builder.item.ItemBuilder;
+import dev.triumphteam.gui.guis.Gui;
+import dev.triumphteam.gui.guis.GuiItem;
+import net.kyori.adventure.text.Component;
 import org.bukkit.Bukkit;
+import org.bukkit.Material;
 import org.bukkit.OfflinePlayer;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandExecutor;
@@ -18,10 +25,13 @@ public class HomesCommand implements CommandExecutor {
     private final HomesManager homesManager;
     private final MessageManager messageManager;
 
-    public HomesCommand(KetchupHomes plugin, HomesManager homesManager) {
+    private final HomeGuiConfig guiConfig;
+
+    public HomesCommand(KetchupHomes plugin, HomesManager homesManager, HomeGuiConfig homeGuiConfig) {
         this.plugin = plugin;
         this.homesManager = homesManager;
         this.messageManager = plugin.getMessageManager();
+        this.guiConfig = homeGuiConfig;
     }
 
     @Override
@@ -74,5 +84,21 @@ public class HomesCommand implements CommandExecutor {
 
 
         return true;
+    }
+
+
+
+    private void handleAction(Player player, String action, String key) {
+        if (action == null) return;
+
+        switch (action.toLowerCase()) {
+            case "teleport":
+                // Logika pro teleportaci (např. zavoláš homesManager.teleportPlayer)
+                break;
+            case "close":
+                player.closeInventory();
+                break;
+            // další akce...
+        }
     }
 }
