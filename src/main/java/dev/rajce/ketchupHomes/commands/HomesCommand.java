@@ -1,7 +1,7 @@
 package dev.rajce.ketchupHomes.commands;
 
 import dev.rajce.ketchupHomes.KetchupHomes;
-import dev.rajce.ketchupHomes.configs.HomeGuiConfig;
+import dev.rajce.ketchupHomes.configs.GuiConfig;
 import dev.rajce.ketchupHomes.folia.FoliaManager;
 import dev.rajce.ketchupHomes.managers.HomesManager;
 import dev.rajce.ketchupHomes.managers.MessageManager;
@@ -25,13 +25,13 @@ public class HomesCommand implements CommandExecutor {
     private final HomesManager homesManager;
     private final MessageManager messageManager;
 
-    private final HomeGuiConfig guiConfig;
+    private final GuiConfig guiConfig;
 
-    public HomesCommand(KetchupHomes plugin, HomesManager homesManager, HomeGuiConfig homeGuiConfig) {
+    public HomesCommand(KetchupHomes plugin, HomesManager homesManager, GuiConfig guiConfig) {
         this.plugin = plugin;
         this.homesManager = homesManager;
         this.messageManager = plugin.getMessageManager();
-        this.guiConfig = homeGuiConfig;
+        this.guiConfig = guiConfig;
     }
 
     @Override
@@ -86,7 +86,27 @@ public class HomesCommand implements CommandExecutor {
         return true;
     }
 
+    public void openHomeGui(Player player) {
+    Gui gui = Gui.gui()
+            .title(Component.text(messageManager.translateLegacy(guiConfig.getTitle())))
+            .rows(guiConfig.getRows())
+            .create();
 
+    guiConfig.getItems().forEach((key, itemCfg) -> {
+        GuiItem item = ItemBuilder.from(Material.valueOf(itemCfg.getMaterial()))
+                .setName(messageManager.translateLegacy(itemCfg.getName()))
+                .setLore(messageManager.translateLore(itemCfg.getLore()))
+                .asGuiItem(event -> {
+                    handleAction(player, itemCfg.getAction(), key);
+                });
+
+        for(int i:itemCfg.getParsedSlots()){
+            gui.setItem(i,item);
+        }
+    });
+
+    FoliaManager.runAtEntity(player, () -> gui.open(player));
+}
 
     private void handleAction(Player player, String action, String key) {
         if (action == null) return;
