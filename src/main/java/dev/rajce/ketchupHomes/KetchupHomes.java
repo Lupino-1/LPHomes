@@ -26,7 +26,7 @@ public final class KetchupHomes extends JavaPlugin {
     private MessageManager messageManager;
 
     @Getter
-    private GuiConfig guiConfig;
+    private GuiConfig guiConfig,adminGuiConfig;
 
 
     @Override
@@ -40,13 +40,10 @@ public final class KetchupHomes extends JavaPlugin {
         getServer().getPluginManager().registerEvents(new PlayerLeaveListener(homesManager),this);
         getServer().getPluginManager().registerEvents(new PlayerJoinListener(homesManager),this);
 
-        getCommand("ketchuphomes").setExecutor(new HomesCommand(this,homesManager, guiConfig));
+        getCommand("ketchuphomes").setExecutor(new HomesCommand(this,homesManager));
         getCommand("home").setExecutor(new HomeCommand(this,homesManager));
         getCommand("sethome").setExecutor(new SetHomeCommand(this,homesManager));
         getCommand("delhome").setExecutor(new DelHomeCommand(this,homesManager));
-
-
-
     }
 
     @Override
@@ -55,18 +52,22 @@ public final class KetchupHomes extends JavaPlugin {
         databaseManager.close();
     }
 
-
     public void loadConfigs() {
         this.guiConfig = ConfigManager.create(GuiConfig.class, (it) -> {
             it.withConfigurer(new YamlBukkitConfigurer());
             it.withBindFile(new File(getDataFolder(), "gui.yml"));
-            it.withSerdesPack(new SerdesBukkit()); // Tohle je důležité pro barvy a materiály
+            it.withSerdesPack(new SerdesBukkit());
+            it.saveDefaults();
+            it.load();
+        });
+        this.adminGuiConfig = ConfigManager.create(GuiConfig.class, (it) -> {
+            it.withConfigurer(new YamlBukkitConfigurer());
+            it.withBindFile(new File(getDataFolder(), "admin-gui.yml"));
+            it.withSerdesPack(new SerdesBukkit());
             it.saveDefaults();
             it.load();
         });
     }
-
-
 
     public static KetchupHomes getInstance(){
         return getInstance();

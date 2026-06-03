@@ -39,7 +39,9 @@ public class HomesManager {
     }
 
     public void reload(){
-        databaseManager.close();
+        if (databaseManager != null) {
+            databaseManager.close();
+        }
         plugin.reloadConfig();
         homeCache.clear();
         databaseManager.initialize();

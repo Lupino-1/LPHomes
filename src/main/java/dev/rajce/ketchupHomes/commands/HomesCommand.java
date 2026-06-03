@@ -8,6 +8,7 @@ import dev.rajce.ketchupHomes.managers.MessageManager;
 import dev.triumphteam.gui.builder.item.ItemBuilder;
 import dev.triumphteam.gui.guis.Gui;
 import dev.triumphteam.gui.guis.GuiItem;
+import dev.triumphteam.gui.guis.PaginatedGui;
 import net.kyori.adventure.text.Component;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
@@ -25,13 +26,13 @@ public class HomesCommand implements CommandExecutor {
     private final HomesManager homesManager;
     private final MessageManager messageManager;
 
-    private final GuiConfig guiConfig;
+    private final GuiConfig homeGuiConfig;
 
-    public HomesCommand(KetchupHomes plugin, HomesManager homesManager, GuiConfig guiConfig) {
+    public HomesCommand(KetchupHomes plugin, HomesManager homesManager) {
         this.plugin = plugin;
         this.homesManager = homesManager;
         this.messageManager = plugin.getMessageManager();
-        this.guiConfig = guiConfig;
+        this.homeGuiConfig = plugin.getGuiConfig();
     }
 
     @Override
@@ -72,7 +73,7 @@ public class HomesCommand implements CommandExecutor {
                 try {
                     homesManager.reload();
                     messageManager.reloadMessages();
-                    plugin.reloadConfig();
+
                 }catch (Exception e){
 
 
@@ -86,8 +87,8 @@ public class HomesCommand implements CommandExecutor {
         return true;
     }
 
-    public void openHomeGui(Player player) {
-    Gui gui = Gui.gui()
+    public void openHomeGui(Player player,GuiConfig guiConfig) {
+    PaginatedGui gui = Gui.paginated()
             .title(Component.text(messageManager.translateLegacy(guiConfig.getTitle())))
             .rows(guiConfig.getRows())
             .create();
@@ -97,7 +98,7 @@ public class HomesCommand implements CommandExecutor {
                 .setName(messageManager.translateLegacy(itemCfg.getName()))
                 .setLore(messageManager.translateLore(itemCfg.getLore()))
                 .asGuiItem(event -> {
-                    handleAction(player, itemCfg.getAction(), key);
+                    handleAction(player, itemCfg.getAction(), key,gui);
                 });
 
         for(int i:itemCfg.getParsedSlots()){
@@ -108,7 +109,7 @@ public class HomesCommand implements CommandExecutor {
     FoliaManager.runAtEntity(player, () -> gui.open(player));
 }
 
-    private void handleAction(Player player, String action, String key) {
+    private void handleAction(Player player, String action, String key,PaginatedGui gui) {
         if (action == null) return;
 
         switch (action.toLowerCase()) {
