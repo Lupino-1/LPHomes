@@ -40,6 +40,8 @@ public class HomesCommand implements CommandExecutor {
 
         if (args.length < 1) {
             if(!(commandSender instanceof Player player)) return true;
+
+
             if(!commandSender.hasPermission("ketchuphomes.command.homes")){
                 messageManager.sendMessageFromConfig(commandSender,"no-perm");
                 return true;
@@ -70,15 +72,22 @@ public class HomesCommand implements CommandExecutor {
 
 
             case "reload":
-                try {
-                    homesManager.reload();
-                    messageManager.reloadMessages();
+                FoliaManager.runAsync(()->{
+                    try {
+                        homesManager.reload();
+                        messageManager.reloadMessages();
 
-                }catch (Exception e){
+                    }catch (Exception e){
+                        e.printStackTrace();
+                    }
+                    FoliaManager.runGlobal(()->{
+                        messageManager.sendMessageFromConfig(commandSender,"reload");
 
+                    });
 
-                }
-                messageManager.sendMessageFromConfig(commandSender,"reload");
+                });
+                return true;
+
 
 
         }
@@ -87,39 +96,5 @@ public class HomesCommand implements CommandExecutor {
         return true;
     }
 
-    public void openHomeGui(Player player,GuiConfig guiConfig) {
-    PaginatedGui gui = Gui.paginated()
-            .title(Component.text(messageManager.translateLegacy(guiConfig.getTitle())))
-            .rows(guiConfig.getRows())
-            .create();
 
-    guiConfig.getItems().forEach((key, itemCfg) -> {
-        GuiItem item = ItemBuilder.from(Material.valueOf(itemCfg.getMaterial()))
-                .setName(messageManager.translateLegacy(itemCfg.getName()))
-                .setLore(messageManager.translateLore(itemCfg.getLore()))
-                .asGuiItem(event -> {
-                    handleAction(player, itemCfg.getAction(), key,gui);
-                });
-
-        for(int i:itemCfg.getParsedSlots()){
-            gui.setItem(i,item);
-        }
-    });
-
-    FoliaManager.runAtEntity(player, () -> gui.open(player));
-}
-
-    private void handleAction(Player player, String action, String key,PaginatedGui gui) {
-        if (action == null) return;
-
-        switch (action.toLowerCase()) {
-            case "teleport":
-                // Logika pro teleportaci (např. zavoláš homesManager.teleportPlayer)
-                break;
-            case "close":
-                player.closeInventory();
-                break;
-            // další akce...
-        }
-    }
 }

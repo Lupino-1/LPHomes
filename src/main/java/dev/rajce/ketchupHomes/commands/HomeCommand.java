@@ -43,7 +43,11 @@ public class HomeCommand implements CommandExecutor {
             messageManager.sendMessageFromConfig(player,"usage.dont-exist", Map.of("name",homeName));
             return true;
         }
-        homesManager.teleportPlayer(player,home.getLocation(),plugin.getConfig().getInt("teleport-time"));
+        int cooldown = plugin.getConfig().getInt("teleort-time");
+        if (player.hasPermission("ketchuphomes.admin")||player.hasPermission("ketchuphomes.cooldown.bypass")){
+            cooldown = 0;
+        }
+        homesManager.teleportPlayer(player,home.getLocation(),cooldown);
 
 
 

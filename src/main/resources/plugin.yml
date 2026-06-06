@@ -3,6 +3,7 @@ version: '1.0'
 main: dev.rajce.ketchupHomes.KetchupHomes
 api-version: '1.21'
 authors: [ Lupino1 ]
+folia-supported: true
 description: Simple and friendly plugin for homes
 commands:
   delhome:
@@ -17,6 +18,10 @@ commands:
   home:
     permission: ketchuphomes.command.home
 permissions:
+  ketchuphomes.cooldown.bypass:
+    default: op
+  ketchuphomes.admin:
+    default: op
   ketchuphomes.command.sethome:
     default: not op
   ketchuphomes.command.delhome:

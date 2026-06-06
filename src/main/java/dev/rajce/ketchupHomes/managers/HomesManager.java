@@ -157,7 +157,7 @@ public class HomesManager {
 
 
                     p.teleportAsync(destination).thenAccept(success ->{
-                        if(success)messageManager.sendMessage(player,"successful-teleport");
+                        if(success)messageManager.sendMessageFromConfig(player,"successful-teleport");
                         result.complete(success);
                         }
                     );
@@ -168,7 +168,7 @@ public class HomesManager {
 
                 timeLeft--;
             }
-        }.runTaskTimerAtEntity(player, 0, 20);
+        }.runTaskTimerAtEntity(player, 1, 20);
 
         return result;
     }

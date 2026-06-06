@@ -35,7 +35,7 @@ dependencies {
     annotationProcessor("org.projectlombok:lombok:1.18.36")
     implementation("eu.okaeri:okaeri-configs-yaml-bukkit:6.1.0-beta.4")
     implementation("eu.okaeri:okaeri-configs-serdes-bukkit:6.1.0-beta.4")
-
+    implementation("org.mariadb.jdbc:mariadb-java-client:3.3.3")
 
 }
 
@@ -45,7 +45,7 @@ shadowJar {
     relocate "dev.triumphteam.gui", "${project.group}.libs.gui"
     relocate 'com.zaxxer.hikari', "${project.group}.libs.hikari"
     relocate 'eu.okaeri', "${project.group}.libs.okaeri"
-
+    relocate 'org.mariadb.jdbc', "${project.group}.libs.mariadb"
 
     archiveClassifier.set('')
 }

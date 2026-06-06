@@ -1,2 +1,12 @@
 teleport-time: 5
 default-limit: 2
+
+use-remote-database: true
+
+database:
+  hostname: "127.0.0.1"
+  port: 3306
+  name: "minecraft"
+  username: "root"
+  password: "your_password"
+  parameters: "useSSL=false&serverTimezone=UTC"
