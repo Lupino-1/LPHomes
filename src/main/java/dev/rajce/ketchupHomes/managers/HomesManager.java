@@ -1,6 +1,9 @@
 package dev.rajce.ketchupHomes.managers;
 
+import com.google.common.reflect.TypeToken;
+import com.google.gson.Gson;
 import dev.rajce.ketchupHomes.KetchupHomes;
+import dev.rajce.ketchupHomes.folia.FoliaManager;
 import dev.rajce.ketchupHomes.folia.FoliaRunnable;
 import dev.rajce.ketchupHomes.folia.TaskWrapper;
 import dev.rajce.ketchupHomes.models.Home;
@@ -8,8 +11,13 @@ import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
+import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
 
+import java.io.File;
+import java.io.FileReader;
+import java.io.IOException;
+import java.lang.reflect.Type;
 import java.util.*;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ConcurrentHashMap;
@@ -24,6 +32,8 @@ public class HomesManager {
     private final MessageManager messageManager;
 
     private final Map<UUID, Map<String, Home>> homeCache = new ConcurrentHashMap<>();
+
+    private final Gson gson = new Gson();
 
     public HomesManager(KetchupHomes plugin, DatabaseManager databaseManager) {
         this.plugin = plugin;
@@ -122,7 +132,8 @@ public class HomesManager {
     }
 
     public List<String> getHomesNames(UUID uuid){
-        return homeCache.get(uuid).keySet().stream().toList();
+        Map<String, Home> playerHomes = homeCache.get(uuid);
+        return (playerHomes != null) ? playerHomes.keySet().stream().toList() : Collections.emptyList();
     }
 
     public CompletableFuture<Boolean> teleportPlayer(Player player, Location destination, int cooldown) {
@@ -176,5 +187,104 @@ public class HomesManager {
         if(name.equalsIgnoreCase("reload")) return false;
         return name.matches("^[a-zA-Z0-9_]{1,16}$");
     }
+
+
+
+    public void importFromJSON(CommandSender sender, String fileName) {
+        File importFile = new File(plugin.getDataFolder(), fileName);
+
+        if (!importFile.exists()) {
+            messageManager.sendMessage(sender, "&cFile " + fileName + " not found.");
+            return;
+        }
+
+        sender.sendMessage("§eStarting asynchronous import from " + fileName + "...");
+
+        FoliaManager.runAsync(() -> {
+            long startTime = System.currentTimeMillis();
+            try (FileReader reader = new FileReader(importFile)) {
+                Type listType = new TypeToken<List<Map<String, Object>>>() {}.getType();
+                List<Map<String, Object>> rows = gson.fromJson(reader, listType);
+
+                if (rows == null || rows.isEmpty()) {
+                    plugin.getLogger().warning("File " + fileName + " is empty!");
+                    return;
+                }
+
+                Map<UUID, Map<String, Home>> sanitizedData = new HashMap<>();
+
+                for (Map<String, Object> row : rows) {
+                    try {
+                        String rawUuid = (String) row.get("uuid");
+                        String homeName = (String) row.get("name");
+                        String worldName = (String) row.get("world");
+
+                        if (rawUuid == null || homeName == null || worldName == null) continue;
+
+                        double x = ((Number) row.get("x")).doubleValue();
+                        double y = ((Number) row.get("y")).doubleValue();
+                        double z = ((Number) row.get("z")).doubleValue();
+                        float yaw = ((Number) row.get("yaw")).floatValue();
+                        float pitch = ((Number) row.get("pitch")).floatValue();
+
+                        UUID uuid = UUID.fromString(rawUuid);
+
+                        if (Bukkit.getWorld(worldName) == null) continue;
+
+                        Home home = new Home(homeName, worldName, x, y, z, yaw, pitch);
+
+                        sanitizedData.computeIfAbsent(uuid, k -> new HashMap<>());
+                        sanitizedData.get(uuid).put(homeName.toLowerCase(), home);
+
+                    } catch (Exception ignored) {
+                    }
+                }
+
+                int migratedCount = 0;
+                List<Home> batchList = new ArrayList<>();
+                List<UUID> uuidList = new ArrayList<>();
+
+                for (Map.Entry<UUID, Map<String, Home>> playerEntry : sanitizedData.entrySet()) {
+                    UUID playerUuid = playerEntry.getKey();
+                    Map<String, Home> playerHomes = playerEntry.getValue();
+
+                    boolean isPlayerOnline = Bukkit.getPlayer(playerUuid) != null;
+
+                    for (Home home : playerHomes.values()) {
+                        Location loc = home.getLocation();
+                        if (loc == null) continue;
+
+                        batchList.add(home);
+                        uuidList.add(playerUuid);
+
+                        if (isPlayerOnline) {
+                            this.homeCache.computeIfAbsent(playerUuid, k -> new ConcurrentHashMap<>()).put(home.getName().toLowerCase(), home);
+                        }
+
+
+                        migratedCount++;
+                    }
+                }
+
+                if (!batchList.isEmpty()) {
+                    databaseManager.executeBatchInsert(uuidList, batchList);
+                }
+
+                long duration = System.currentTimeMillis() - startTime;
+                plugin.getLogger().info("=== IMPORT Finished ===");
+                plugin.getLogger().info("Imported: " + migratedCount + " homes.");
+                plugin.getLogger().info("Time: " + duration + "ms");
+                final int finalCount = migratedCount;
+                FoliaManager.runGlobal(() -> {
+                    messageManager.sendMessage(sender, "&aImport was successful. " + finalCount + " homes imported.");
+                });
+
+            } catch (IOException e) {
+                plugin.getLogger().severe("Error while reading file " + fileName + ": " + e.getMessage());
+                FoliaManager.runGlobal(() -> messageManager.sendMessage(sender, "&cImport was unsuccessful."));
+            }
+        });
+    }
+
 
 }

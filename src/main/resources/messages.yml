@@ -21,7 +21,7 @@ usage:
   manage: "&cUsage: /homes manage <player> "
   #%player%
   invalid-player: "&cPlayer %player% is not a valid player."
-
+  migrate: "&cUsage: /homes migrate fileName.json"
 
 cmd:
   #%name%

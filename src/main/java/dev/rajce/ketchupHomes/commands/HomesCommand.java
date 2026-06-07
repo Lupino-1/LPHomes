@@ -42,7 +42,7 @@ public class HomesCommand implements CommandExecutor {
             if(!(commandSender instanceof Player player)) return true;
 
 
-            if(!commandSender.hasPermission("ketchuphomes.command.homes")){
+            if(!hasPermission(player,"homes")){
                 messageManager.sendMessageFromConfig(commandSender,"no-perm");
                 return true;
             }
@@ -55,23 +55,35 @@ public class HomesCommand implements CommandExecutor {
         switch (args[0].toLowerCase()){
 
             case "manage":
-                if(!(commandSender instanceof Player sender)) return true;
-                if(args.length<2){
 
-                    messageManager.sendMessageFromConfig(sender,"usage.manage");
+                if(!(commandSender instanceof Player player)) return true;
+
+                /*if(!hasPermission(player,"homes.others")){
+                    messageManager.sendMessageFromConfig(commandSender,"no-perm");
+                    return true;
+                }*/
+                if(args.length<2){
+                    messageManager.sendMessageFromConfig(player,"usage.manage");
                     return true;
                 }
+
 
                 OfflinePlayer target = Bukkit.getOfflinePlayer(args[1]);
                 if(!target.hasPlayedBefore()){
-                    messageManager.sendMessageFromConfig(sender, "invalid-player");
+                    messageManager.sendMessageFromConfig(player, "invalid-player");
                     return true;
                 }
+
+                //open other player gui maybe other args with no gui
 
                 return true;
 
 
             case "reload":
+                if(!hasPermission(commandSender,"homes.others")) {
+                    messageManager.sendMessageFromConfig(commandSender, "no-perm");
+                    return true;
+                }
                 FoliaManager.runAsync(()->{
                     try {
                         homesManager.reload();
@@ -87,6 +99,15 @@ public class HomesCommand implements CommandExecutor {
 
                 });
                 return true;
+            case "migrate":
+                if(!hasPermission(commandSender,"homes.others")) {
+                    messageManager.sendMessageFromConfig(commandSender, "no-perm");
+                    return true;
+                }
+                if(args.length<2){
+                    messageManager.sendMessageFromConfig(commandSender,"usage.migrate");
+                    return true;
+                }
 
 
 
@@ -95,6 +116,11 @@ public class HomesCommand implements CommandExecutor {
 
         return true;
     }
-
+    private boolean hasPermission(Player player, String command) {
+        return player.hasPermission("ketchuphomes.command." + command) || player.hasPermission("ketchuphomes.admin");
+    }
+    private boolean hasPermission(CommandSender sender, String command) {
+        return sender.hasPermission("ketchuphomes.command." + command) || sender.hasPermission("ketchuphomes.admin");
+    }
 
 }
