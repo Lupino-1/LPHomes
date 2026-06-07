@@ -100,7 +100,7 @@ public class HomesCommand implements CommandExecutor {
                 });
                 return true;
             case "migrate":
-                if(!hasPermission(commandSender,"homes.others")) {
+                if(!hasPermission(commandSender,"migrate")) {
                     messageManager.sendMessageFromConfig(commandSender, "no-perm");
                     return true;
                 }

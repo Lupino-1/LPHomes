@@ -1,6 +1,8 @@
 package dev.rajce.ketchupHomes.configs;
 
 import eu.okaeri.configs.OkaeriConfig;
+import eu.okaeri.configs.annotation.NameStrategy;
+import eu.okaeri.configs.annotation.Names;
 import lombok.Getter;
 import lombok.Setter;
 
@@ -8,19 +10,17 @@ import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
-
+@Names(strategy = NameStrategy.HYPHEN_CASE)
 @Getter
 @Setter
 public class GuiItemConfig extends OkaeriConfig {
     private String material = "STONE";
     private String name = "Položka";
+    private int modelData = 0;
     private List<String> lore = new ArrayList<>();
-    private List<String> slots = new ArrayList<>(); // Podpora ["1", "3-5", "9"]
+    private List<String> slots = new ArrayList<>();
     private String action = "none";
 
-    /**
-     * Převede list stringů (včetně rozsahů jako 0-7) na čistý set Integerů.
-     */
     public Set<Integer> getParsedSlots() {
         Set<Integer> parsedSlots = new HashSet<>();
         for (String entry : slots) {

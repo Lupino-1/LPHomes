@@ -28,6 +28,7 @@ public class MenuManager {
             GuiItem item = ItemBuilder.from(Material.valueOf(itemCfg.getMaterial()))
                     .setName(messageManager.translateLegacy(itemCfg.getName()))
                     .setLore(messageManager.translateLore(itemCfg.getLore()))
+                    .setSkullTexture("")
                     .asGuiItem(event -> {
 
                         handleAction(player, itemCfg.getAction(), key,gui);
