@@ -109,8 +109,9 @@ public class HomesCommand implements CommandExecutor {
                     return true;
                 }
 
+                homesManager.importFromJSON(commandSender,args[1]);
 
-
+                return true;
         }
 
 

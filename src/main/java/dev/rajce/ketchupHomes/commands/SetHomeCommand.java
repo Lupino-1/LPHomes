@@ -39,7 +39,7 @@ public class SetHomeCommand implements CommandExecutor {
 
 
         if (!homesManager.isValidName(homeName)) {
-
+            messageManager.sendMessageFromConfig(player,"usage.invalid-name");
             return true;
         }
 

@@ -32,9 +32,13 @@ permissions:
     default: not op
   ketchuphomes.command.homes:
     default: not op
+  ketchuphomes.command.migrate:
+    default: op
   ketchuphomes.command.homes.others.teleport:
     default: op
   ketchuphomes.command.homes.others.delhome:
+    default: op
+  ketchuphomes.command.homes.others:
     default: op
   ketchuphomes.limit.1:
     default: op

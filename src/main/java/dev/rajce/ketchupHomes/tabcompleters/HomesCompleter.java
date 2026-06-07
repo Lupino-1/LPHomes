@@ -33,7 +33,7 @@ public class HomesCompleter implements TabCompleter {
 
             if (hasPermission(player, "reload")) list.add("reload");
             if (hasPermission(player, "homes.others")) list.add("manage");
-
+            if (hasPermission(player, "migrate")) list.add("migrate");
 
             return list;
         }

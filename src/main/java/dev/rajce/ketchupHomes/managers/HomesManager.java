@@ -184,6 +184,7 @@ public class HomesManager {
         return result;
     }
     public boolean isValidName(String name) {
+        if(name.length()>64) return false;
         if(name.equalsIgnoreCase("reload")) return false;
         return name.matches("^[a-zA-Z0-9_]{1,16}$");
     }
@@ -227,6 +228,10 @@ public class HomesManager {
                         float yaw = ((Number) row.get("yaw")).floatValue();
                         float pitch = ((Number) row.get("pitch")).floatValue();
 
+                        if (homeName.length() > 64) {
+                            homeName = homeName.substring(0, 64);
+                        }
+
                         UUID uuid = UUID.fromString(rawUuid);
 
                         if (Bukkit.getWorld(worldName) == null) continue;
@@ -266,18 +271,28 @@ public class HomesManager {
                     }
                 }
 
+                boolean dbSuccess = false;
                 if (!batchList.isEmpty()) {
-                    databaseManager.executeBatchInsert(uuidList, batchList);
+                    dbSuccess = databaseManager.executeBatchInsert(uuidList, batchList);
                 }
 
                 long duration = System.currentTimeMillis() - startTime;
-                plugin.getLogger().info("=== IMPORT Finished ===");
-                plugin.getLogger().info("Imported: " + migratedCount + " homes.");
-                plugin.getLogger().info("Time: " + duration + "ms");
-                final int finalCount = migratedCount;
-                FoliaManager.runGlobal(() -> {
-                    messageManager.sendMessage(sender, "&aImport was successful. " + finalCount + " homes imported.");
-                });
+
+                if (dbSuccess) {
+                    plugin.getLogger().info("=== IMPORT Finished ===");
+                    plugin.getLogger().info("Imported: " + migratedCount + " homes.");
+                    plugin.getLogger().info("Time: " + duration + "ms");
+
+                    final int finalCount = migratedCount;
+                    FoliaManager.runGlobal(() -> {
+                        messageManager.sendMessage(sender, "&aImport was successful. " + finalCount + " homes imported.");
+                    });
+                } else {
+                    plugin.getLogger().severe("=== IMPORT FAILED DUE TO DATABASE ERROR ===");
+                    FoliaManager.runGlobal(() -> {
+                        messageManager.sendMessage(sender, "&cImport failed due to a database error. Check console.");
+                    });
+                }
 
             } catch (IOException e) {
                 plugin.getLogger().severe("Error while reading file " + fileName + ": " + e.getMessage());

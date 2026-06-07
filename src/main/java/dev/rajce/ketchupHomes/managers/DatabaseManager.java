@@ -196,8 +196,9 @@ public class DatabaseManager {
         });
     }
 
-    public void executeBatchInsert(List<UUID> uuids, List<Home> homes) {
-        String sql = "INSERT INTO ketchup_homes (uuid, name, world, x, y, z, yaw, pitch) VALUES (?, ?, ?, ?, ?, ?, ?, ?)";
+    public boolean executeBatchInsert(List<UUID> uuids, List<Home> homes) {
+        String sql = "INSERT INTO ketchup_homes (uuid, home_name, world, x, y, z, yaw, pitch) VALUES (?, ?, ?, ?, ?, ?, ?, ?)";
+
         try (Connection con = dataSource.getConnection();
              PreparedStatement ps = con.prepareStatement(sql)) {
 
@@ -221,8 +222,11 @@ public class DatabaseManager {
 
             ps.executeBatch();
             con.commit();
+            return true;
+
         } catch (SQLException e) {
             plugin.getLogger().severe("Database error during batch insert: " + e.getMessage());
+            return false;
         }
     }
 
