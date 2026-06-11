@@ -136,6 +136,25 @@ public class HomesManager {
         return (playerHomes != null) ? playerHomes.keySet().stream().toList() : Collections.emptyList();
     }
 
+    public CompletableFuture<List<String>> getHomesNamesAsync(UUID uuid) {
+        Map<String, Home> playerHomes = homeCache.get(uuid);
+        if (playerHomes != null) {
+            return CompletableFuture.completedFuture(playerHomes.keySet().stream().toList());
+        }
+            return databaseManager.fetchHomesNamesAsync(uuid);
+    }
+
+    public CompletableFuture<Home> getHomeAsync(UUID uuid, String homeName) {
+        Map<String, Home> playerHomes = homeCache.get(uuid);
+        if (playerHomes != null && playerHomes.containsKey(homeName)) {
+            return CompletableFuture.completedFuture(playerHomes.get(homeName));
+        }
+        return databaseManager.fetchHomeAsync(uuid,homeName);
+
+
+
+    }
+
     public CompletableFuture<Boolean> teleportPlayer(Player player, Location destination, int cooldown) {
         CompletableFuture<Boolean> result = new CompletableFuture<>();
         Location startLoc = player.getLocation().clone();

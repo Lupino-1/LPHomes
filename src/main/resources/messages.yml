@@ -7,6 +7,7 @@ cancelled-movement: "&cYou canceled teleportation because you moved"
 #%time%
 time-left: "&cYou have %time% s before teleport. Do not move!"
 reload: "&aPlugin successfully reloaded."
+reload-fail: "&cPlugin reload failed."
 usage:
   sethome: "&cUsage: /sethome <name>"
   delhome: "&cUsage: /delhome <name>"

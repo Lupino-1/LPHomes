@@ -229,6 +229,56 @@ public class DatabaseManager {
             return false;
         }
     }
+    public CompletableFuture<List<String>> fetchHomesNamesAsync(UUID uuid) {
+        return CompletableFuture.supplyAsync(() -> {
+            List<String> homeNames = new ArrayList<>();
+            String sql = "SELECT home_name FROM ketchup_homes WHERE uuid = ?";
+
+            try (Connection conn = dataSource.getConnection();
+                 PreparedStatement ps = conn.prepareStatement(sql)) {
+
+                ps.setString(1, uuid.toString());
+                try (ResultSet rs = ps.executeQuery()) {
+                    while (rs.next()) {
+                        homeNames.add(rs.getString("home_name"));
+                    }
+                }
+            } catch (SQLException e) {
+                logger.error("Could not fetch home names for " + uuid, e);
+            }
+            return homeNames;
+        });
+    }
+
+    public CompletableFuture<Home> fetchHomeAsync(UUID uuid, String homeName) {
+        return CompletableFuture.supplyAsync(() -> {
+            String sql = "SELECT * FROM ketchup_homes WHERE uuid = ? AND home_name = ?";
+
+            try (Connection conn = dataSource.getConnection();
+                 PreparedStatement ps = conn.prepareStatement(sql)) {
+
+                ps.setString(1, uuid.toString());
+                ps.setString(2, homeName);
+
+                try (ResultSet rs = ps.executeQuery()) {
+                    if (rs.next()) {
+                        return new Home(
+                                rs.getString("home_name"),
+                                rs.getString("world"),
+                                rs.getDouble("x"),
+                                rs.getDouble("y"),
+                                rs.getDouble("z"),
+                                rs.getFloat("yaw"),
+                                rs.getFloat("pitch")
+                        );
+                    }
+                }
+            } catch (SQLException e) {
+                logger.error("Could not fetch home " + homeName + " for " + uuid, e);
+            }
+            return null;
+        });
+    }
 
 
     public void close() {

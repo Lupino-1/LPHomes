@@ -4,6 +4,7 @@ import dev.rajce.ketchupHomes.KetchupHomes;
 import dev.rajce.ketchupHomes.configs.GuiConfig;
 import dev.rajce.ketchupHomes.folia.FoliaManager;
 import dev.rajce.ketchupHomes.managers.HomesManager;
+import dev.rajce.ketchupHomes.managers.MenuManager;
 import dev.rajce.ketchupHomes.managers.MessageManager;
 import dev.triumphteam.gui.builder.item.ItemBuilder;
 import dev.triumphteam.gui.guis.Gui;
@@ -20,19 +21,17 @@ import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
 
 public class HomesCommand implements CommandExecutor {
-
-
     private final KetchupHomes plugin;
     private final HomesManager homesManager;
     private final MessageManager messageManager;
+    private final MenuManager menuManager;
 
-    private final GuiConfig homeGuiConfig;
 
     public HomesCommand(KetchupHomes plugin, HomesManager homesManager) {
         this.plugin = plugin;
         this.homesManager = homesManager;
         this.messageManager = plugin.getMessageManager();
-        this.homeGuiConfig = plugin.getGuiConfig();
+        this.menuManager = plugin.getMenuManager();
     }
 
     @Override
@@ -41,13 +40,12 @@ public class HomesCommand implements CommandExecutor {
         if (args.length < 1) {
             if(!(commandSender instanceof Player player)) return true;
 
-
             if(!hasPermission(player,"homes")){
                 messageManager.sendMessageFromConfig(commandSender,"no-perm");
                 return true;
             }
 
-            //Open menu
+            menuManager.openHomeGui(player,player,plugin.getGuiConfig(),plugin.getDeleteConfirmConfig());
 
             return true;
         }
@@ -58,24 +56,21 @@ public class HomesCommand implements CommandExecutor {
 
                 if(!(commandSender instanceof Player player)) return true;
 
-                /*if(!hasPermission(player,"homes.others")){
+                if(!hasPermission(player,"homes.others")){
                     messageManager.sendMessageFromConfig(commandSender,"no-perm");
                     return true;
-                }*/
+                }
                 if(args.length<2){
                     messageManager.sendMessageFromConfig(player,"usage.manage");
                     return true;
                 }
-
 
                 OfflinePlayer target = Bukkit.getOfflinePlayer(args[1]);
                 if(!target.hasPlayedBefore()){
                     messageManager.sendMessageFromConfig(player, "invalid-player");
                     return true;
                 }
-
-                //open other player gui maybe other args with no gui
-
+                menuManager.openHomeGui(player,target,plugin.getGuiConfig(),plugin.getDeleteConfirmConfig());
                 return true;
 
 
@@ -88,9 +83,15 @@ public class HomesCommand implements CommandExecutor {
                     try {
                         homesManager.reload();
                         messageManager.reloadMessages();
+                        plugin.reloadGuiConfigs();
 
                     }catch (Exception e){
-                        e.printStackTrace();
+                        plugin.getSLF4JLogger().error("Reload error!", e);
+
+                        FoliaManager.runGlobal(()->{
+                            messageManager.sendMessageFromConfig(commandSender,"reload-fail");
+
+                        });
                     }
                     FoliaManager.runGlobal(()->{
                         messageManager.sendMessageFromConfig(commandSender,"reload");

@@ -10,6 +10,7 @@ import dev.rajce.ketchupHomes.listeners.PlayerJoinListener;
 import dev.rajce.ketchupHomes.listeners.PlayerLeaveListener;
 import dev.rajce.ketchupHomes.managers.DatabaseManager;
 import dev.rajce.ketchupHomes.managers.HomesManager;
+import dev.rajce.ketchupHomes.managers.MenuManager;
 import dev.rajce.ketchupHomes.managers.MessageManager;
 import dev.rajce.ketchupHomes.tabcompleters.DelHomeCompleter;
 import dev.rajce.ketchupHomes.tabcompleters.HomeCompleter;
@@ -29,17 +30,17 @@ public final class KetchupHomes extends JavaPlugin {
     private DatabaseManager databaseManager;
     @Getter
     private MessageManager messageManager;
-
     @Getter
-    private GuiConfig guiConfig,adminGuiConfig;
-
+    private MenuManager menuManager;
+    @Getter
+    private GuiConfig guiConfig, deleteConfirmConfig;
 
     @Override
     public void onEnable() {
-        // Plugin startup logic
         this.messageManager = new MessageManager(this);
         this.databaseManager = new DatabaseManager(this);
         this.homesManager = new HomesManager(this,databaseManager);
+        this.menuManager = new MenuManager(messageManager,homesManager,this);
         FoliaManager.register(this);
         saveDefaultConfig();
         loadConfigs();
@@ -72,13 +73,22 @@ public final class KetchupHomes extends JavaPlugin {
             it.saveDefaults();
             it.load();
         });
-        this.adminGuiConfig = ConfigManager.create(GuiConfig.class, (it) -> {
+        this.deleteConfirmConfig = ConfigManager.create(GuiConfig.class, (it) -> {
             it.withConfigurer(new YamlBukkitConfigurer());
-            it.withBindFile(new File(getDataFolder(), "admin-gui.yml"));
+            it.withBindFile(new File(getDataFolder(), "del-confirm.yml"));
             it.withSerdesPack(new SerdesBukkit());
             it.saveDefaults();
             it.load();
         });
+    }
+
+    public void reloadGuiConfigs() {
+        if (this.guiConfig != null) {
+            this.guiConfig.load();
+        }
+        if (this.deleteConfirmConfig != null) {
+            this.deleteConfirmConfig.load();
+        }
     }
 
     public static KetchupHomes getInstance(){
