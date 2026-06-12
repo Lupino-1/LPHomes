@@ -4,6 +4,7 @@ import dev.rajce.ketchupHomes.commands.DelHomeCommand;
 import dev.rajce.ketchupHomes.commands.HomeCommand;
 import dev.rajce.ketchupHomes.commands.HomesCommand;
 import dev.rajce.ketchupHomes.commands.SetHomeCommand;
+import dev.rajce.ketchupHomes.configs.ConfirmGuiConfig;
 import dev.rajce.ketchupHomes.configs.GuiConfig;
 import dev.rajce.ketchupHomes.folia.FoliaManager;
 import dev.rajce.ketchupHomes.listeners.PlayerJoinListener;
@@ -33,7 +34,9 @@ public final class KetchupHomes extends JavaPlugin {
     @Getter
     private MenuManager menuManager;
     @Getter
-    private GuiConfig guiConfig, deleteConfirmConfig;
+    private GuiConfig guiConfig;
+    @Getter
+    private ConfirmGuiConfig deleteConfirmConfig;
 
     @Override
     public void onEnable() {
@@ -68,17 +71,19 @@ public final class KetchupHomes extends JavaPlugin {
     public void loadConfigs() {
         this.guiConfig = ConfigManager.create(GuiConfig.class, (it) -> {
             it.withConfigurer(new YamlBukkitConfigurer());
-            it.withBindFile(new File(getDataFolder(), "gui.yml"));
+            it.withBindFile(new File(getDataFolder(), "gui/homes.yml"));
             it.withSerdesPack(new SerdesBukkit());
             it.saveDefaults();
-            it.load();
+            it.load(true);
         });
-        this.deleteConfirmConfig = ConfigManager.create(GuiConfig.class, (it) -> {
+
+
+        this.deleteConfirmConfig = ConfigManager.create(ConfirmGuiConfig.class, (it) -> {
             it.withConfigurer(new YamlBukkitConfigurer());
-            it.withBindFile(new File(getDataFolder(), "del-confirm.yml"));
+            it.withBindFile(new File(getDataFolder(), "gui/del-confirm.yml"));
             it.withSerdesPack(new SerdesBukkit());
             it.saveDefaults();
-            it.load();
+            it.load(true);
         });
     }
 

@@ -1,20 +1,23 @@
 package dev.rajce.ketchupHomes.managers;
 
 import dev.rajce.ketchupHomes.KetchupHomes;
+import dev.rajce.ketchupHomes.configs.ConfirmGuiConfig;
 import dev.rajce.ketchupHomes.configs.GuiConfig;
 import dev.rajce.ketchupHomes.folia.FoliaManager;
 import dev.rajce.ketchupHomes.models.Home;
 import dev.triumphteam.gui.builder.item.ItemBuilder;
 import dev.triumphteam.gui.guis.Gui;
 import dev.triumphteam.gui.guis.GuiItem;
-import dev.triumphteam.gui.guis.PaginatedGui;
-import dev.triumphteam.gui.guis.BaseGui;
 import net.kyori.adventure.text.Component;
 import org.bukkit.OfflinePlayer;
 import org.bukkit.entity.Player;
 
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 
 public class MenuManager {
@@ -29,28 +32,83 @@ public class MenuManager {
         this.plugin = plugin;
     }
 
-    public void openHomeGui(Player viewer, OfflinePlayer target, GuiConfig guiConfig, GuiConfig confirmGuiConfig) {
+    public void openHomeGui(Player viewer, OfflinePlayer target, GuiConfig guiConfig, ConfirmGuiConfig confirmGuiConfig) {
         UUID targetUuid = target.getUniqueId();
 
         homesManager.getHomesNamesAsync(targetUuid).thenAccept(homes -> {
             FoliaManager.runAtEntity(viewer, () -> {
-                buildAndOpenHomeGui(viewer, targetUuid, homes, guiConfig, confirmGuiConfig);
+                buildAndOpenHomeGui(viewer, targetUuid, homes, 0, guiConfig, confirmGuiConfig);
             });
         });
     }
 
-    private void buildAndOpenHomeGui(Player viewer, UUID targetUuid, List<String> homes, GuiConfig guiConfig, GuiConfig confirmGuiConfig) {
-        PaginatedGui gui = Gui.paginated()
-                .title(Component.text(messageManager.translateLegacy(guiConfig.getTitle())))
+    private List<Integer> getHomeSlots(GuiConfig guiConfig) {
+        List<Integer> homeSlots = new ArrayList<>();
+        guiConfig.getItems().forEach((key, itemCfg) -> {
+            if (itemCfg.getLeftClickActions().contains("teleport") || itemCfg.getRightClickActions().contains("teleport")) {
+                homeSlots.addAll(itemCfg.getParsedSlots());
+            }
+        });
+
+        if (homeSlots.isEmpty()) {
+            Set<Integer> staticSlots = new HashSet<>();
+            guiConfig.getItems().forEach((key, itemCfg) -> {
+                if (!itemCfg.getLeftClickActions().contains("teleport") && !itemCfg.getRightClickActions().contains("teleport")) {
+                    staticSlots.addAll(itemCfg.getParsedSlots());
+                }
+            });
+
+            int totalSlots = guiConfig.getRows() * 9;
+            for (int i = 0; i < totalSlots; i++) {
+                if (!staticSlots.contains(i)) {
+                    homeSlots.add(i);
+                }
+            }
+        }
+
+        return homeSlots;
+    }
+
+    private void buildAndOpenHomeGui(Player viewer, UUID targetUuid, List<String> homes, int currentPage, GuiConfig guiConfig, ConfirmGuiConfig confirmGuiConfig) {
+        List<Integer> homeSlots = getHomeSlots(guiConfig);
+        int itemsPerPage = homeSlots.size();
+        if (itemsPerPage == 0) itemsPerPage = 1;
+
+        int maxPages = (int) Math.ceil((double) homes.size() / itemsPerPage);
+        if (maxPages == 0) maxPages = 1;
+
+        Map<String, String> placeholders = Map.of(
+                "current-page", String.valueOf(currentPage + 1),
+                "next-page", String.valueOf(Math.min(currentPage + 2, maxPages)),
+                "prev-page", String.valueOf(Math.max(currentPage, 1)),
+                "max-page", String.valueOf(maxPages)
+
+        );
+
+        Component formattedTitle = messageManager.replacePlaceholdersAndColors(guiConfig.getTitle(), placeholders);
+
+        Gui gui = Gui.gui()
+                .title(formattedTitle)
                 .rows(guiConfig.getRows())
                 .create();
 
         gui.setDefaultClickAction(event -> event.setCancelled(true));
 
+        int startIndex = currentPage * itemsPerPage;
+        int endIndex = Math.min(startIndex + itemsPerPage, homes.size());
+
+        List<String> pageHomes = (startIndex < homes.size() && startIndex >= 0)
+                ? homes.subList(startIndex, endIndex)
+                : Collections.emptyList();
+
+        // Vykreslení domovů na určené sloty
         guiConfig.getItems().forEach((key, itemCfg) -> {
             if (itemCfg.getLeftClickActions().contains("teleport") || itemCfg.getRightClickActions().contains("teleport")) {
 
-                for (String homeName : homes) {
+                for (int i = 0; i < pageHomes.size(); i++) {
+                    String homeName = pageHomes.get(i);
+                    int slot = homeSlots.get(i);
+
                     GuiItem homeItem = ItemBuilder.from(itemCfg.parseItem(itemCfg.getMaterial()))
                             .setName(messageManager.replacePlaceholders(itemCfg.getName(), Map.of("home", homeName)))
                             .setLore(messageManager.replacePlaceholdersInLore(itemCfg.getLore(), Map.of("home", homeName)))
@@ -64,33 +122,25 @@ public class MenuManager {
                                 }
                             });
 
-                    gui.addItem(homeItem);
+                    gui.setItem(slot, homeItem);
                 }
             }
         });
-
-        Map<String, String> placeholders = Map.of(
-                "current-page", String.valueOf(gui.getCurrentPageNum()),
-                "next-page", String.valueOf(gui.getNextPageNum()),
-                "prev-page", String.valueOf(gui.getPrevPageNum()),
-                "max-page", String.valueOf(gui.getPagesNum())
-        );
 
         guiConfig.getItems().forEach((key, itemCfg) -> {
             if (itemCfg.getLeftClickActions().contains("teleport") || itemCfg.getRightClickActions().contains("teleport")) {
                 return;
             }
-
             GuiItem staticItem = ItemBuilder.from(itemCfg.parseItem(itemCfg.getMaterial()))
                     .setName(messageManager.replacePlaceholders(itemCfg.getName(), placeholders))
                     .setLore(messageManager.replacePlaceholdersInLore(itemCfg.getLore(), placeholders))
                     .model(itemCfg.getModelData())
                     .asGuiItem(event -> {
                         if (event.isLeftClick()) {
-                            handleStaticAction(viewer, itemCfg.getLeftClickActions(), gui);
+                            handleStaticAction(viewer, targetUuid, homes, currentPage, itemCfg.getLeftClickActions(), guiConfig, confirmGuiConfig);
                         }
                         if (event.isRightClick()) {
-                            handleStaticAction(viewer, itemCfg.getRightClickActions(), gui);
+                            handleStaticAction(viewer, targetUuid, homes, currentPage, itemCfg.getRightClickActions(), guiConfig, confirmGuiConfig);
                         }
                     });
 
@@ -102,11 +152,11 @@ public class MenuManager {
         gui.open(viewer);
     }
 
-    private void openConfirmDeleteGui(Player viewer, UUID targetUuid, String homeName, GuiConfig mainGuiConfig, GuiConfig confirmGuiConfig) {
-        String formattedTitle = messageManager.replacePlaceholders(confirmGuiConfig.getTitle(), Map.of("home", homeName));
+    private void openConfirmDeleteGui(Player viewer, UUID targetUuid, String homeName, GuiConfig mainGuiConfig, ConfirmGuiConfig confirmGuiConfig) {
+        Component formattedTitle = messageManager.replacePlaceholdersAndColors(confirmGuiConfig.getTitle(), Map.of("home", homeName));
 
-        BaseGui gui = Gui.gui()
-                .title(Component.text(messageManager.translateLegacy(formattedTitle)))
+        Gui gui = Gui.gui()
+                .title(formattedTitle)
                 .rows(confirmGuiConfig.getRows())
                 .create();
 
@@ -135,15 +185,15 @@ public class MenuManager {
         FoliaManager.runAtEntity(viewer, () -> gui.open(viewer));
     }
 
-    private void handleHomeAction(Player viewer, UUID targetUuid, List<String> actions, String homeName, GuiConfig mainGuiConfig, GuiConfig confirmGuiConfig) {
+    private void handleHomeAction(Player viewer, UUID targetUuid, List<String> actions, String homeName, GuiConfig mainGuiConfig, ConfirmGuiConfig confirmGuiConfig) {
         if (actions == null) return;
 
         for (String action : actions) {
             switch (action.toLowerCase()) {
                 case "teleport":
                     viewer.closeInventory();
-                    if(!hasPermission(viewer,"homes.others.teleport")){
-                        messageManager.sendMessageFromConfig(viewer,"no-perm");
+                    if (!hasPermission(viewer, "homes.others.teleport")) {
+                        messageManager.sendMessageFromConfig(viewer, "no-perm");
                         return;
                     }
 
@@ -167,8 +217,8 @@ public class MenuManager {
                     return;
 
                 case "delete":
-                    if(!hasPermission(viewer,"homes.others.delete")){
-                        messageManager.sendMessageFromConfig(viewer,"no-perm");
+                    if (!hasPermission(viewer, "homes.others.delete")) {
+                        messageManager.sendMessageFromConfig(viewer, "no-perm");
                         return;
                     }
                     openConfirmDeleteGui(viewer, targetUuid, homeName, mainGuiConfig, confirmGuiConfig);
@@ -177,7 +227,7 @@ public class MenuManager {
         }
     }
 
-    private void handleConfirmAction(Player viewer, UUID targetUuid, List<String> actions, String homeName, GuiConfig mainGuiConfig, GuiConfig confirmGuiConfig) {
+    private void handleConfirmAction(Player viewer, UUID targetUuid, List<String> actions, String homeName, GuiConfig mainGuiConfig, ConfirmGuiConfig confirmGuiConfig) {
         if (actions == null) return;
 
         for (String action : actions) {
@@ -207,7 +257,7 @@ public class MenuManager {
         }
     }
 
-    private void handleStaticAction(Player viewer, List<String> actions, PaginatedGui gui) {
+    private void handleStaticAction(Player viewer, UUID targetUuid, List<String> homes, int currentPage, List<String> actions, GuiConfig guiConfig, ConfirmGuiConfig confirmGuiConfig) {
         if (actions == null) return;
 
         for (String action : actions) {
@@ -216,10 +266,20 @@ public class MenuManager {
                     viewer.closeInventory();
                     return;
                 case "next_page":
-                    gui.next();
+                    int itemsPerPage = getHomeSlots(guiConfig).size();
+                    if (itemsPerPage == 0) itemsPerPage = 1;
+
+                    int maxPages = (int) Math.ceil((double) homes.size() / itemsPerPage);
+                    if (maxPages == 0) maxPages = 1;
+
+                    if (currentPage + 1 < maxPages) {
+                        buildAndOpenHomeGui(viewer, targetUuid, homes, currentPage + 1, guiConfig, confirmGuiConfig);
+                    }
                     return;
                 case "prev_page":
-                    gui.previous();
+                    if (currentPage > 0) {
+                        buildAndOpenHomeGui(viewer, targetUuid, homes, currentPage - 1, guiConfig, confirmGuiConfig);
+                    }
                     return;
             }
         }
