@@ -14,19 +14,19 @@ public class ConfirmGuiConfig extends OkaeriConfig {
 
     private String title = "&4Smazat domov %home%?";
     private int rows = 3;
-    private Map<String, GuiItemConfig> items = new HashMap<>();
+    private Map<String, GuiItemConfig> items = new LinkedHashMap<>();
 
     public ConfirmGuiConfig() {
         GuiItemConfig background = new GuiItemConfig();
         background.setMaterial("BLACK_STAINED_GLASS_PANE");
         background.setName(" ");
-        background.setSlots(List.of("0-9", "17-26"));
+        background.setSlots(List.of("0-26"));
         background.setModelData(0);
         items.put("background", background);
 
         GuiItemConfig confirmButton = new GuiItemConfig();
         confirmButton.setMaterial("GREEN_STAINED_GLASS_PANE");
-        confirmButton.setName("&a&l[ POTVRDIT ]");
+        confirmButton.setName("&a&l[ Confirm ]");
         confirmButton.setSlots(List.of("10", "11", "12"));
         confirmButton.setLeftClickActions(List.of("confirm_delete"));
         confirmButton.setModelData(0);
@@ -34,7 +34,7 @@ public class ConfirmGuiConfig extends OkaeriConfig {
 
         GuiItemConfig cancelButton = new GuiItemConfig();
         cancelButton.setMaterial("RED_STAINED_GLASS_PANE");
-        cancelButton.setName("&c&l[ ZRUŠIT ]");
+        cancelButton.setName("&c&l[ Cancel ]");
         cancelButton.setSlots(List.of("14", "15", "16"));
         cancelButton.setLeftClickActions(List.of("cancel_delete"));
         cancelButton.setModelData(0);

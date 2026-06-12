@@ -11,6 +11,8 @@ import org.jetbrains.annotations.Nullable;
 import java.util.ArrayList;
 import java.util.List;
 
+import static dev.rajce.ketchupHomes.commands.HomesCommand.hasPermission;
+
 public class HomesCompleter implements TabCompleter {
 
     @Override
@@ -22,37 +24,26 @@ public class HomesCompleter implements TabCompleter {
             return list;
         }
 
-
         List<String> playerNames = new ArrayList<>();
         for (Player online : Bukkit.getOnlinePlayers()) {
             playerNames.add(online.getName());
         }
 
-
         if (args.length == 1) {
-
             if (hasPermission(player, "reload")) list.add("reload");
             if (hasPermission(player, "homes.others")) list.add("manage");
             if (hasPermission(player, "migrate")) list.add("migrate");
-
             return list;
         }
 
-
         if (args.length == 2) {
-
             if (hasPermission(player, "homes.others")){
-
                 return playerNames;
             }
-
         }
 
         return list;
     }
 
 
-    private boolean hasPermission(Player player, String command) {
-        return player.hasPermission("ketchuphomes.command." + command) || player.hasPermission("ketchuphomes.admin");
-    }
 }

@@ -1,6 +1,7 @@
 package dev.rajce.ketchupHomes.managers;
 
 import dev.rajce.ketchupHomes.KetchupHomes;
+import dev.rajce.ketchupHomes.commands.HomesCommand;
 import dev.rajce.ketchupHomes.configs.ConfirmGuiConfig;
 import dev.rajce.ketchupHomes.configs.GuiConfig;
 import dev.rajce.ketchupHomes.folia.FoliaManager;
@@ -85,6 +86,8 @@ public class MenuManager {
 
         );
 
+        final int max = maxPages;
+
         Component formattedTitle = messageManager.replacePlaceholdersAndColors(guiConfig.getTitle(), placeholders);
 
         Gui gui = Gui.gui()
@@ -101,7 +104,6 @@ public class MenuManager {
                 ? homes.subList(startIndex, endIndex)
                 : Collections.emptyList();
 
-        // Vykreslení domovů na určené sloty
         guiConfig.getItems().forEach((key, itemCfg) -> {
             if (itemCfg.getLeftClickActions().contains("teleport") || itemCfg.getRightClickActions().contains("teleport")) {
 
@@ -137,15 +139,20 @@ public class MenuManager {
                     .model(itemCfg.getModelData())
                     .asGuiItem(event -> {
                         if (event.isLeftClick()) {
-                            handleStaticAction(viewer, targetUuid, homes, currentPage, itemCfg.getLeftClickActions(), guiConfig, confirmGuiConfig);
+                            handleStaticAction(viewer, targetUuid, homes, currentPage,max,itemCfg.getLeftClickActions(), guiConfig, confirmGuiConfig);
                         }
                         if (event.isRightClick()) {
-                            handleStaticAction(viewer, targetUuid, homes, currentPage, itemCfg.getRightClickActions(), guiConfig, confirmGuiConfig);
+                            handleStaticAction(viewer, targetUuid, homes, currentPage,max ,itemCfg.getRightClickActions(), guiConfig, confirmGuiConfig);
+
                         }
                     });
 
+
             for (int i : itemCfg.getParsedSlots()) {
-                gui.setItem(i, staticItem);
+                if(i< guiConfig.getRows()*9){
+                    gui.setItem(i, staticItem);
+                }
+
             }
         });
 
@@ -192,12 +199,13 @@ public class MenuManager {
             switch (action.toLowerCase()) {
                 case "teleport":
                     viewer.closeInventory();
-                    if (!hasPermission(viewer, "homes.others.teleport")) {
+                    if (!HomesCommand.hasPermission(viewer, "homes.others.teleport")) {
                         messageManager.sendMessageFromConfig(viewer, "no-perm");
                         return;
                     }
 
                     homesManager.getHomeAsync(targetUuid, homeName).thenAccept(home -> {
+                        if (!viewer.isOnline()) return;
                         FoliaManager.runAtEntity(viewer, () -> {
                             if (home == null) {
                                 messageManager.sendMessageFromConfig(viewer, "usage.dont-exist", Map.of("name", homeName));
@@ -217,7 +225,7 @@ public class MenuManager {
                     return;
 
                 case "delete":
-                    if (!hasPermission(viewer, "homes.others.delete")) {
+                    if (!HomesCommand.hasPermission(viewer, "homes.others.delete")) {
                         messageManager.sendMessageFromConfig(viewer, "no-perm");
                         return;
                     }
@@ -257,7 +265,7 @@ public class MenuManager {
         }
     }
 
-    private void handleStaticAction(Player viewer, UUID targetUuid, List<String> homes, int currentPage, List<String> actions, GuiConfig guiConfig, ConfirmGuiConfig confirmGuiConfig) {
+    private void handleStaticAction(Player viewer, UUID targetUuid, List<String> homes, int currentPage,int maxPages, List<String> actions, GuiConfig guiConfig, ConfirmGuiConfig confirmGuiConfig) {
         if (actions == null) return;
 
         for (String action : actions) {
@@ -266,10 +274,7 @@ public class MenuManager {
                     viewer.closeInventory();
                     return;
                 case "next_page":
-                    int itemsPerPage = getHomeSlots(guiConfig).size();
-                    if (itemsPerPage == 0) itemsPerPage = 1;
 
-                    int maxPages = (int) Math.ceil((double) homes.size() / itemsPerPage);
                     if (maxPages == 0) maxPages = 1;
 
                     if (currentPage + 1 < maxPages) {
@@ -285,7 +290,5 @@ public class MenuManager {
         }
     }
 
-    private boolean hasPermission(Player player, String command) {
-        return player.hasPermission("ketchuphomes.command." + command) || player.hasPermission("ketchuphomes.admin");
-    }
+
 }

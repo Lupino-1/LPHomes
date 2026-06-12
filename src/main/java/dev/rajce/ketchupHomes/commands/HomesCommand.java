@@ -118,10 +118,10 @@ public class HomesCommand implements CommandExecutor {
 
         return true;
     }
-    private boolean hasPermission(Player player, String command) {
+    public static boolean hasPermission(Player player, String command) {
         return player.hasPermission("ketchuphomes.command." + command) || player.hasPermission("ketchuphomes.admin");
     }
-    private boolean hasPermission(CommandSender sender, String command) {
+    public static boolean hasPermission(CommandSender sender, String command) {
         return sender.hasPermission("ketchuphomes.command." + command) || sender.hasPermission("ketchuphomes.admin");
     }
 
