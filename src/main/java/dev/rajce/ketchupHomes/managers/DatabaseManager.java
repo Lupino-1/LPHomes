@@ -124,8 +124,8 @@ public class DatabaseManager {
 
     public CompletableFuture<Map<String, Home>> loadHomesAsync(UUID uuid) {
         return CompletableFuture.supplyAsync(() -> {
-            Map<String, Home> homes = new HashMap<>();
-            String sql = "SELECT * FROM ketchup_homes WHERE uuid = ?";
+            Map<String, Home> homes = new LinkedHashMap<>();
+            String sql = "SELECT * FROM ketchup_homes WHERE uuid = ? ORDER BY id ASC";
 
             try (Connection conn = dataSource.getConnection();
                  PreparedStatement ps = conn.prepareStatement(sql)) {
@@ -143,6 +143,7 @@ public class DatabaseManager {
                             rs.getDouble("z"),
                             rs.getFloat("yaw"),
                             rs.getFloat("pitch")
+
                     ));
                 }
             } catch (SQLException e) {
@@ -232,7 +233,7 @@ public class DatabaseManager {
     public CompletableFuture<List<String>> fetchHomesNamesAsync(UUID uuid) {
         return CompletableFuture.supplyAsync(() -> {
             List<String> homeNames = new ArrayList<>();
-            String sql = "SELECT home_name FROM ketchup_homes WHERE uuid = ?";
+            String sql = "SELECT home_name FROM ketchup_homes WHERE uuid = ? ORDER BY id ASC";
 
             try (Connection conn = dataSource.getConnection();
                  PreparedStatement ps = conn.prepareStatement(sql)) {
@@ -252,7 +253,7 @@ public class DatabaseManager {
 
     public CompletableFuture<Home> fetchHomeAsync(UUID uuid, String homeName) {
         return CompletableFuture.supplyAsync(() -> {
-            String sql = "SELECT * FROM ketchup_homes WHERE uuid = ? AND home_name = ?";
+            String sql = "SELECT * FROM ketchup_homes WHERE uuid = ? AND home_name = ? ORDER BY id ASC";
 
             try (Connection conn = dataSource.getConnection();
                  PreparedStatement ps = conn.prepareStatement(sql)) {

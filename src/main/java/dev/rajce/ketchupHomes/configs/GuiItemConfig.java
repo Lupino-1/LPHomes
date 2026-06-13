@@ -55,21 +55,8 @@ public class GuiItemConfig extends OkaeriConfig {
         String lowerInput = cleanedInput.toLowerCase();
 
         if (lowerInput.startsWith("http://") || lowerInput.startsWith("https://")) {
-            ItemStack skull = new ItemStack(Material.PLAYER_HEAD);
-            SkullMeta skullMeta = (SkullMeta) skull.getItemMeta();
 
-            if (skullMeta != null) {
-                PlayerProfile profile = Bukkit.createProfile(UUID.randomUUID());
-                try {
-                    profile.getTextures().setSkin(new URL(cleanedInput));
-                    skullMeta.setOwnerProfile(profile);
-                    skull.setItemMeta(skullMeta);
-                    return skull;
-                } catch (MalformedURLException e) {
-                    Bukkit.getLogger().warning("[KetchupHomes] Invalid texture URL in config: " + cleanedInput);
-                    return new ItemStack(Material.STONE);
-                }
-            }
+            return createSkull(cleanedInput);
         }
 
         try {
@@ -79,5 +66,23 @@ public class GuiItemConfig extends OkaeriConfig {
             Bukkit.getLogger().warning("[KetchupHomes] Invalid material name in config: " + cleanedInput);
             return new ItemStack(Material.STONE);
         }
+    }
+    private ItemStack createSkull(String url) {
+        ItemStack item = new ItemStack(Material.PLAYER_HEAD);
+        SkullMeta meta = (SkullMeta) item.getItemMeta();
+        if (meta == null) return item;
+
+        try {
+            UUID id = UUID.nameUUIDFromBytes(url.getBytes());
+            org.bukkit.profile.PlayerProfile profile = Bukkit.createPlayerProfile(id);
+            org.bukkit.profile.PlayerTextures textures = profile.getTextures();
+            textures.setSkin(java.net.URI.create(url).toURL());
+            profile.setTextures(textures);
+            meta.setOwnerProfile(profile);
+        } catch (Exception e) {
+            Bukkit.getLogger().warning("Something went wrong with this url: " + url);
+        }
+        item.setItemMeta(meta);
+        return item;
     }
 }
