@@ -51,8 +51,6 @@ public abstract class FoliaRunnable {
         this.task = FoliaManager.runDelayedAsync(() -> this.run(this.task), ticks);
     }
 
-
-
     public void runTaskTimerGlobal(long delay, long period) {
         this.task = FoliaManager.runTimerGlobal(t -> {
             this.task = t;
@@ -81,7 +79,4 @@ public abstract class FoliaRunnable {
         },delay,period);
 
     }
-
-
-
 }

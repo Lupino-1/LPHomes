@@ -36,7 +36,6 @@ public class DelHomeCommand implements CommandExecutor {
 
         String homeName = args[0];
 
-
         homesManager.deleteHome(player.getUniqueId(), homeName).thenAccept(success -> {
             if (success) {
                 messageManager.sendMessageFromConfig(player,"cmd.deleted", Map.of("name",homeName));

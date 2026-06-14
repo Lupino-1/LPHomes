@@ -24,9 +24,6 @@ public class DatabaseManager {
         initialize();
     }
 
-    /** Setup database connection pool using HikariCP */
-
-
     public void initialize(){
         setupDataSource();
         createTables();
@@ -38,7 +35,6 @@ public class DatabaseManager {
         if (isRemote) {
             try {
                 setupMariaDB();
-                // Test connection immediately
                 try (Connection conn = dataSource.getConnection()) {
                     plugin.getSLF4JLogger().info("Connected to MariaDB successfully.");
                     return;
@@ -75,7 +71,7 @@ public class DatabaseManager {
         config.setDriverClassName("org.mariadb.jdbc.Driver");
 
         config.setMaximumPoolSize(10);
-        config.setConnectionTimeout(5000); // 5s timeout for fast fallback
+        config.setConnectionTimeout(5000);
         config.setPoolName("KetchupHomes-MariaDB");
 
         this.dataSource = new HikariDataSource(config);
@@ -93,11 +89,9 @@ public class DatabaseManager {
         this.dataSource = new HikariDataSource(config);
     }
 
-
     private void createTables() {
         boolean isRemote = plugin.getConfig().getBoolean("use-remote-database");
 
-        // Dynamická syntaxe pro různé DB
         String autoInc = isRemote ? "INT AUTO_INCREMENT PRIMARY KEY" : "INTEGER PRIMARY KEY AUTOINCREMENT";
         String uuidType = isRemote ? "VARCHAR(36)" : "TEXT";
 

@@ -33,7 +33,6 @@ public class HomeCommand implements CommandExecutor {
         if(!(commandSender instanceof Player player)) return true;
 
         if (args.length < 1) {
-
             messageManager.sendMessageFromConfig(player,"usage.home");
             return true;
         }
@@ -48,12 +47,6 @@ public class HomeCommand implements CommandExecutor {
             cooldown = 0;
         }
         homesManager.teleportPlayer(player,home.getLocation(),cooldown);
-
-
-
-
-
-
         return true;
     }
 }

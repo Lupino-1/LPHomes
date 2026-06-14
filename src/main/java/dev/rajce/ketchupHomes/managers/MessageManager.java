@@ -218,8 +218,6 @@ public class MessageManager {
         return lore;
     }
 
-
-
     public void loadMessagesConfig() {
         messagesConfig = YamlConfiguration.loadConfiguration(messagesFile);
     }

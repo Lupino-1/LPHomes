@@ -27,11 +27,6 @@ public class FoliaManager {
         }
 
     }
-
-
-
-
-
     public static void runAtEntity(Entity entity, Runnable runnable) {
         if (isFolia) {
             entity.getScheduler().run(plugin, task -> runnable.run(), null);
@@ -40,7 +35,6 @@ public class FoliaManager {
         }
     }
 
-
     public static void runAtLocation(Location loc, Runnable runnable) {
         if (isFolia) {
             Bukkit.getRegionScheduler().execute(plugin, loc, runnable);
@@ -48,7 +42,6 @@ public class FoliaManager {
             Bukkit.getScheduler().runTask(plugin, runnable);
         }
     }
-
 
     public static void runGlobal(Runnable runnable) {
         if (isFolia) {
@@ -64,8 +57,6 @@ public class FoliaManager {
             Bukkit.getScheduler().runTaskAsynchronously(plugin, runnable);
         }
     }
-
-
 
     public static TaskWrapper runDelayedGlobal(Runnable runnable, long ticks) {
         if (isFolia) {
@@ -104,9 +95,6 @@ public class FoliaManager {
         }
     }
 
-
-
-
     public static TaskWrapper runTimerGlobal(Consumer<TaskWrapper> action, long delay, long period) {
         if (isFolia) {
             ScheduledTask task = Bukkit.getGlobalRegionScheduler().runAtFixedRate(plugin,
@@ -121,7 +109,6 @@ public class FoliaManager {
             return wrapper[0];
         }
     }
-
 
     public static TaskWrapper runTimerAtEntity(Entity entity, Consumer<TaskWrapper> action, long delay, long period) {
         if (isFolia) {
@@ -138,7 +125,6 @@ public class FoliaManager {
         }
     }
 
-
     public static TaskWrapper runTimerAtLocation(Location loc, Consumer<TaskWrapper> action, long delay, long period) {
         if (isFolia) {
             ScheduledTask task = Bukkit.getRegionScheduler().runAtFixedRate(plugin, loc,
@@ -153,7 +139,6 @@ public class FoliaManager {
             return wrapper[0];
         }
     }
-
 
     public static TaskWrapper runAsyncTimer(Consumer<TaskWrapper> action, long delayTicks, long periodTicks) {
         if (isFolia) {
@@ -170,11 +155,4 @@ public class FoliaManager {
             return wrapper[0];
         }
     }
-
-
-
-
-
-
-
 }

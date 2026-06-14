@@ -43,8 +43,7 @@ public class HomesManager {
 
     public void loadPlayer(UUID uuid) {
         databaseManager.loadHomesAsync(uuid).thenAccept(loadedHomes -> {
-            homeCache.put(uuid, new ConcurrentHashMap<>(loadedHomes));
-
+            homeCache.put(uuid, Collections.synchronizedMap(new LinkedHashMap<>(loadedHomes)));
         });
     }
 
@@ -76,8 +75,7 @@ public class HomesManager {
 
         return databaseManager.saveHomeAsync(uuid, newHome).thenApply(success -> {
             if (success) {
-                homeCache.computeIfAbsent(uuid, k -> new ConcurrentHashMap<>()).put(lowerName, newHome);
-
+                homeCache.computeIfAbsent(uuid, k -> Collections.synchronizedMap(new LinkedHashMap<>())).put(lowerName, newHome);
             }
             return success;
         });
@@ -104,10 +102,16 @@ public class HomesManager {
         return (playerHomes != null) ? playerHomes.get(name.toLowerCase()) : null;
     }
 
+
     public Collection<Home> getHomes(UUID uuid) {
         Map<String, Home> playerHomes = homeCache.get(uuid);
-        return (playerHomes != null) ? playerHomes.values() : Collections.emptyList();
+        if (playerHomes == null) return Collections.emptyList();
+
+        synchronized (playerHomes) {
+            return new ArrayList<>(playerHomes.values());
+        }
     }
+
     public long getHomeCount(UUID uuid) {
         Player player = Bukkit.getPlayer(uuid);
         if( player ==null) return plugin.getConfig().getLong("default-limit");
@@ -131,17 +135,24 @@ public class HomesManager {
                 .orElse(plugin.getConfig().getLong("default-limit"));
     }
 
+
     public List<String> getHomesNames(UUID uuid){
         Map<String, Home> playerHomes = homeCache.get(uuid);
-        return (playerHomes != null) ? playerHomes.keySet().stream().toList() : Collections.emptyList();
+        if (playerHomes == null) return Collections.emptyList();
+
+        synchronized (playerHomes) {
+            return new ArrayList<>(playerHomes.keySet());
+        }
     }
 
     public CompletableFuture<List<String>> getHomesNamesAsync(UUID uuid) {
         Map<String, Home> playerHomes = homeCache.get(uuid);
         if (playerHomes != null) {
-            return CompletableFuture.completedFuture(playerHomes.keySet().stream().toList());
+            synchronized (playerHomes) {
+                return CompletableFuture.completedFuture(new ArrayList<>(playerHomes.keySet()));
+            }
         }
-            return databaseManager.fetchHomesNamesAsync(uuid);
+        return databaseManager.fetchHomesNamesAsync(uuid);
     }
 
     public CompletableFuture<Home> getHomeAsync(UUID uuid, String homeName) {
@@ -150,9 +161,6 @@ public class HomesManager {
             return CompletableFuture.completedFuture(playerHomes.get(homeName));
         }
         return databaseManager.fetchHomeAsync(uuid,homeName);
-
-
-
     }
 
     public CompletableFuture<Boolean> teleportPlayer(Player player, Location destination, int cooldown) {
@@ -187,9 +195,9 @@ public class HomesManager {
 
 
                     p.teleportAsync(destination).thenAccept(success ->{
-                        if(success)messageManager.sendMessageFromConfig(player,"successful-teleport");
-                        result.complete(success);
-                        }
+                                if(success)messageManager.sendMessageFromConfig(player,"successful-teleport");
+                                result.complete(success);
+                            }
                     );
                     task.cancel();
                     return;
@@ -207,7 +215,6 @@ public class HomesManager {
         if(name.equalsIgnoreCase("reload")) return false;
         return name.matches("^[a-zA-Z0-9_]{1,16}$");
     }
-
 
 
     public void importFromJSON(CommandSender sender, String fileName) {
@@ -231,7 +238,16 @@ public class HomesManager {
                     return;
                 }
 
-                Map<UUID, Map<String, Home>> sanitizedData = new HashMap<>();
+                rows.sort((o1, o2) -> {
+                    Number id1 = (Number) o1.get("id");
+                    Number id2 = (Number) o2.get("id");
+                    if (id1 == null && id2 == null) return 0;
+                    if (id1 == null) return -1;
+                    if (id2 == null) return 1;
+                    return Long.compare(id1.longValue(), id2.longValue());
+                });
+
+                Map<UUID, Map<String, Home>> sanitizedData = new LinkedHashMap<>();
 
                 for (Map<String, Object> row : rows) {
                     try {
@@ -257,7 +273,7 @@ public class HomesManager {
 
                         Home home = new Home(homeName, worldName, x, y, z, yaw, pitch);
 
-                        sanitizedData.computeIfAbsent(uuid, k -> new HashMap<>());
+                        sanitizedData.computeIfAbsent(uuid, k -> new LinkedHashMap<>());
                         sanitizedData.get(uuid).put(homeName.toLowerCase(), home);
 
                     } catch (Exception ignored) {
@@ -267,7 +283,7 @@ public class HomesManager {
                 int migratedCount = 0;
                 List<Home> batchList = new ArrayList<>();
                 List<UUID> uuidList = new ArrayList<>();
-
+                
                 for (Map.Entry<UUID, Map<String, Home>> playerEntry : sanitizedData.entrySet()) {
                     UUID playerUuid = playerEntry.getKey();
                     Map<String, Home> playerHomes = playerEntry.getValue();
@@ -282,9 +298,8 @@ public class HomesManager {
                         uuidList.add(playerUuid);
 
                         if (isPlayerOnline) {
-                            this.homeCache.computeIfAbsent(playerUuid, k -> new ConcurrentHashMap<>()).put(home.getName().toLowerCase(), home);
+                            this.homeCache.computeIfAbsent(playerUuid, k -> Collections.synchronizedMap(new LinkedHashMap<>())).put(home.getName().toLowerCase(), home);
                         }
-
 
                         migratedCount++;
                     }
@@ -319,6 +334,5 @@ public class HomesManager {
             }
         });
     }
-
 
 }
