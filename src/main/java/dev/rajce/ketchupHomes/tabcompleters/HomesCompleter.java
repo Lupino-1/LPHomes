@@ -29,6 +29,7 @@ public class HomesCompleter implements TabCompleter {
             playerNames.add(online.getName());
         }
 
+
         if (args.length == 1) {
             if (hasPermission(player, "reload")) list.add("reload");
             if (hasPermission(player, "homes.others")) list.add("manage");

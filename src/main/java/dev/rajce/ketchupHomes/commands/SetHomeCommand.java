@@ -45,7 +45,7 @@ public class SetHomeCommand implements CommandExecutor {
 
         int limit = (int) homesManager.getHomeCount(player.getUniqueId());
 
-        if (homesManager.getHomeCount(player.getUniqueId()) < limit) {
+        if (homesManager.getHomes(player.getUniqueId()).size() >= limit) {
             messageManager.sendMessageFromConfig(player,"usage.limit", Map.of("limit",String.valueOf(limit)));
             return true;
         }

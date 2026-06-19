@@ -19,13 +19,9 @@ public class DelHomeCompleter implements TabCompleter {
     public @Nullable List<String> onTabComplete(@NotNull CommandSender commandSender, @NotNull Command command, @NotNull String s, @NotNull String[] strings) {
 
         if (strings.length==1){
-
             if(!(commandSender instanceof Player player))return null;
-
             return homesManager.getHomesNames(player.getUniqueId());
         }
-
-
         return null;
     }
 }
