@@ -36,7 +36,7 @@ permissions:
     default: op
   ketchuphomes.command.homes.others.teleport:
     default: op
-  ketchuphomes.command.homes.others.delhome:
+  ketchuphomes.command.homes.others.delete:
     default: op
   ketchuphomes.command.homes.others:
     default: op

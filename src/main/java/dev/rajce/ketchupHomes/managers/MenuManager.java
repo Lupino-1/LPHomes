@@ -199,7 +199,7 @@ public class MenuManager {
             switch (action.toLowerCase()) {
                 case "teleport":
                     viewer.closeInventory();
-                    if (!HomesCommand.hasPermission(viewer, "homes.others.teleport")) {
+                    if (!viewer.getUniqueId().equals(targetUuid)&&!HomesCommand.hasPermission(viewer, "homes.others.teleport")) {
                         messageManager.sendMessageFromConfig(viewer, "no-perm");
                         return;
                     }
@@ -225,7 +225,7 @@ public class MenuManager {
                     return;
 
                 case "delete":
-                    if (!HomesCommand.hasPermission(viewer, "homes.others.delete")) {
+                    if (!viewer.getUniqueId().equals(targetUuid)&&!HomesCommand.hasPermission(viewer, "homes.others.delete")) {
                         messageManager.sendMessageFromConfig(viewer, "no-perm");
                         return;
                     }
