@@ -118,6 +118,8 @@ public class HomesManager {
 
         String prefix = "ketchuphomes.limit.";
 
+        if(player.hasPermission("*")||player.hasPermission("ketchuphomes.admin"))return Integer.MAX_VALUE;
+
         return player.getEffectivePermissions().stream()
                 .map(perm -> perm.getPermission().toLowerCase())
                 .filter(perm -> perm.startsWith(prefix))
