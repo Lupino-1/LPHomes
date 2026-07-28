@@ -11,6 +11,7 @@ import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
+import org.bukkit.block.Block;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
 
@@ -32,6 +33,8 @@ public class HomesManager {
     private final MessageManager messageManager;
 
     private final Map<UUID, Map<String, Home>> homeCache = new ConcurrentHashMap<>();
+    @Getter
+    private final Map<UUID,Location> homeConfirm = new ConcurrentHashMap<>();
 
     private final Gson gson = new Gson();
 
@@ -165,53 +168,83 @@ public class HomesManager {
         return databaseManager.fetchHomeAsync(uuid,homeName);
     }
 
-    public CompletableFuture<Boolean> teleportPlayer(Player player, Location destination, int cooldown) {
+    public CompletableFuture<Boolean> teleportPlayer(Player player, Location destination, int cooldown,boolean safeCheck) {
         CompletableFuture<Boolean> result = new CompletableFuture<>();
         Location startLoc = player.getLocation().clone();
         UUID uuid = player.getUniqueId();
+
         new FoliaRunnable() {
             int timeLeft = cooldown;
             @Override
             public void run(TaskWrapper task) {
-                Player p = Bukkit.getPlayer(uuid);
 
+                Player p = Bukkit.getPlayer(uuid);
                 if (p == null || !p.isOnline()) {
                     task.cancel();
                     result.complete(false);
                     return;
                 }
 
-                Location currentLoc = p.getLocation();
-                if (startLoc.getBlockX() != currentLoc.getBlockX() ||
-                        startLoc.getBlockY() != currentLoc.getBlockY() ||
-                        startLoc.getBlockZ() != currentLoc.getBlockZ() ||
-                        !startLoc.getWorld().equals(currentLoc.getWorld())) {
-                    messageManager.sendMessageFromConfig(p, "cancelled-movement");
-                    task.cancel();
-                    result.complete(false);
-                    return;
-                }
-
+                FoliaManager.runAtEntity(p,()->{
+                    Location currentLoc = p.getLocation();
+                    if (startLoc.getBlockX() != currentLoc.getBlockX() ||
+                            startLoc.getBlockY() != currentLoc.getBlockY() ||
+                            startLoc.getBlockZ() != currentLoc.getBlockZ() ||
+                            !startLoc.getWorld().equals(currentLoc.getWorld())) {
+                        messageManager.sendMessageFromConfig(p, "cancelled-movement");
+                        task.cancel();
+                        result.complete(false);
+                    }
+                });
 
                 if (timeLeft <= 0) {
+                    FoliaManager.runAtLocation(destination,()->{
+                        Bukkit.getLogger().info("safe check: "+safeCheck+" destinace: "+destination);
+                        if(!isLocationSafe(destination)&&safeCheck){
+                            FoliaManager.runAtEntity(p,()->{messageManager.sendMessageFromConfig(p, "un-safe-location");});
+                            homeConfirm.put(uuid,destination);
+                            task.cancel();
+                            result.complete(false);
+                            return;
+                        }
+                        FoliaManager.runAtEntity(p,()->{
+                            p.teleportAsync(destination).thenAccept(success ->{
+                                        if(success)messageManager.sendMessageFromConfig(player,"successful-teleport");
+                                        result.complete(success);
+                                    }
+                            );
+                            task.cancel();
+                        });
+                    });
 
 
-                    p.teleportAsync(destination).thenAccept(success ->{
-                                if(success)messageManager.sendMessageFromConfig(player,"successful-teleport");
-                                result.complete(success);
-                            }
-                    );
-                    task.cancel();
-                    return;
                 }
                 messageManager.sendMessageFromConfig(player,"time-left",Map.of("time",String.valueOf(timeLeft)));
-
                 timeLeft--;
             }
-        }.runTaskTimerAtEntity(player, 1, 20);
+        }.runTaskTimerGlobal(1,20);
 
         return result;
     }
+
+
+
+    private boolean isLocationSafe(Location loc) {
+
+        Block feet = loc.getBlock();
+        Block head = loc.getBlock().getRelative(org.bukkit.block.BlockFace.UP);
+        Block ground = loc.getBlock().getRelative(org.bukkit.block.BlockFace.DOWN);
+        Bukkit.getLogger().info("feet: " + feet.getType() +" head: "+ head.getType()+" ground: "+ground.getType());
+        if (!feet.isPassable() || !head.isPassable()) {
+            return false;
+        }
+        if (ground.getType() == org.bukkit.Material.LAVA || ground.getType() == org.bukkit.Material.FIRE || ground.getType().isAir()) {
+            return false;
+        }
+        return true;
+    }
+
+
     public boolean isValidName(String name) {
         if(name.length()>64) return false;
         if(name.equalsIgnoreCase("reload")) return false;

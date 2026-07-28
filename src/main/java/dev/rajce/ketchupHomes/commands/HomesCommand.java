@@ -12,6 +12,7 @@ import dev.triumphteam.gui.guis.GuiItem;
 import dev.triumphteam.gui.guis.PaginatedGui;
 import net.kyori.adventure.text.Component;
 import org.bukkit.Bukkit;
+import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.OfflinePlayer;
 import org.bukkit.command.Command;
@@ -113,6 +114,27 @@ public class HomesCommand implements CommandExecutor {
                 homesManager.importFromJSON(commandSender,args[1]);
 
                 return true;
+            case "confirm":
+                if(!(commandSender instanceof Player player)) return true;
+
+                if(!hasPermission(commandSender,"confirm")) {
+                    messageManager.sendMessageFromConfig(commandSender, "no-perm");
+                    return true;
+                }
+
+                if(homesManager.getHomeConfirm().getOrDefault(player.getUniqueId(),null)!=null){
+                    int cooldown = plugin.getConfig().getInt("teleport-time");
+                    if (player.hasPermission("ketchuphomes.admin") || player.hasPermission("ketchuphomes.cooldown.bypass")) {
+                        cooldown = 0;
+                    }
+                    Location location = homesManager.getHomeConfirm().remove(player.getUniqueId());
+                    homesManager.teleportPlayer(player,location,cooldown,false);
+                    return true;
+                }
+
+                messageManager.sendMessageFromConfig(commandSender, "no-confirm");
+                return true;
+
         }
 
 

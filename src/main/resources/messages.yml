@@ -4,6 +4,8 @@ prefix: "&9Homes &f- "
 no-perm: "&cYou don't have permission to do this action."
 successful-teleport: "&aYou successfully teleported."
 cancelled-movement: "&cYou canceled teleportation because you moved"
+un-safe-location: "&fThe home location is not safe. <hover:show_text:'Click for teleportation!'><click:run_command:'/homes confirm'><b><green>[TELEPORT]</b></click></hover>"
+no-confirm: "&cThere is no action to confirm."
 #%time%
 time-left: "&cYou have %time% s before teleport. Do not move!"
 reload: "&aPlugin successfully reloaded."

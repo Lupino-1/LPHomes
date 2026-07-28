@@ -46,7 +46,7 @@ public class HomeCommand implements CommandExecutor {
         if (player.hasPermission("ketchuphomes.admin")||player.hasPermission("ketchuphomes.cooldown.bypass")){
             cooldown = 0;
         }
-        homesManager.teleportPlayer(player,home.getLocation(),cooldown);
+        homesManager.teleportPlayer(player,home.getLocation(),cooldown,true);
         return true;
     }
 }

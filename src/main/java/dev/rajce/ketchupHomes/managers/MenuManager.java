@@ -212,10 +212,11 @@ public class MenuManager {
                                 return;
                             }
                             int cooldown = plugin.getConfig().getInt("teleport-time");
+                            boolean safeCheck = plugin.getConfig().getBoolean("check-for-safe-location",true);
                             if (viewer.hasPermission("ketchuphomes.admin") || viewer.hasPermission("ketchuphomes.cooldown.bypass")) {
                                 cooldown = 0;
                             }
-                            homesManager.teleportPlayer(viewer, home.getLocation(), cooldown);
+                            homesManager.teleportPlayer(viewer, home.getLocation(), cooldown,safeCheck);
                         });
                     });
                     return;
