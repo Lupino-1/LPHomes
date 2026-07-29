@@ -32,8 +32,6 @@ permissions:
     default: not op
   lphomes.command.homes:
     default: not op
-  lphomes.command.migrate:
-    default: op
   lphomes.command.homes.others.teleport:
     default: op
   lphomes.command.homes.others.delete:

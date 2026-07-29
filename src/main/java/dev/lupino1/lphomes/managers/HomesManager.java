@@ -1,7 +1,5 @@
 package dev.lupino1.lphomes.managers;
 
-import com.google.common.reflect.TypeToken;
-import com.google.gson.Gson;
 import dev.lupino1.lphomes.LPHomes;
 import dev.lupino1.lphomes.folia.FoliaManager;
 import dev.lupino1.lphomes.folia.FoliaRunnable;
@@ -11,13 +9,8 @@ import lombok.Getter;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.block.Block;
-import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
 
-import java.io.File;
-import java.io.FileReader;
-import java.io.IOException;
-import java.lang.reflect.Type;
 import java.util.*;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ConcurrentHashMap;
@@ -34,8 +27,6 @@ public class HomesManager {
     private final Map<UUID, Map<String, Home>> homeCache = new ConcurrentHashMap<>();
     @Getter
     private final Map<UUID,Location> homeConfirm = new ConcurrentHashMap<>();
-
-    private final Gson gson = new Gson();
 
     public HomesManager(LPHomes plugin, DatabaseManager databaseManager) {
         this.plugin = plugin;
@@ -251,122 +242,5 @@ public class HomesManager {
     }
 
 
-    public void importFromJSON(CommandSender sender, String fileName) {
-        File importFile = new File(plugin.getDataFolder(), fileName);
-
-        if (!importFile.exists()) {
-            messageManager.sendMessage(sender, "&cFile " + fileName + " not found.");
-            return;
-        }
-
-        sender.sendMessage("§eStarting asynchronous import from " + fileName + "...");
-
-        FoliaManager.runAsync(() -> {
-            long startTime = System.currentTimeMillis();
-            try (FileReader reader = new FileReader(importFile)) {
-                Type listType = new TypeToken<List<Map<String, Object>>>() {}.getType();
-                List<Map<String, Object>> rows = gson.fromJson(reader, listType);
-
-                if (rows == null || rows.isEmpty()) {
-                    plugin.getLogger().warning("File " + fileName + " is empty!");
-                    return;
-                }
-
-                rows.sort((o1, o2) -> {
-                    Number id1 = (Number) o1.get("id");
-                    Number id2 = (Number) o2.get("id");
-                    if (id1 == null && id2 == null) return 0;
-                    if (id1 == null) return -1;
-                    if (id2 == null) return 1;
-                    return Long.compare(id1.longValue(), id2.longValue());
-                });
-
-                Map<UUID, Map<String, Home>> sanitizedData = new LinkedHashMap<>();
-
-                for (Map<String, Object> row : rows) {
-                    try {
-                        String rawUuid = (String) row.get("uuid");
-                        String homeName = (String) row.get("name");
-                        String worldName = (String) row.get("world");
-
-                        if (rawUuid == null || homeName == null || worldName == null) continue;
-
-                        double x = ((Number) row.get("x")).doubleValue();
-                        double y = ((Number) row.get("y")).doubleValue();
-                        double z = ((Number) row.get("z")).doubleValue();
-                        float yaw = ((Number) row.get("yaw")).floatValue();
-                        float pitch = ((Number) row.get("pitch")).floatValue();
-
-                        if (homeName.length() > 64) {
-                            homeName = homeName.substring(0, 64);
-                        }
-
-                        UUID uuid = UUID.fromString(rawUuid);
-
-                        if (Bukkit.getWorld(worldName) == null) continue;
-
-                        Home home = new Home(homeName, worldName, x, y, z, yaw, pitch);
-
-                        sanitizedData.computeIfAbsent(uuid, k -> new LinkedHashMap<>());
-                        sanitizedData.get(uuid).put(homeName.toLowerCase(), home);
-
-                    } catch (Exception ignored) {
-                    }
-                }
-
-                int migratedCount = 0;
-                List<Home> batchList = new ArrayList<>();
-                List<UUID> uuidList = new ArrayList<>();
-                
-                for (Map.Entry<UUID, Map<String, Home>> playerEntry : sanitizedData.entrySet()) {
-                    UUID playerUuid = playerEntry.getKey();
-                    Map<String, Home> playerHomes = playerEntry.getValue();
-
-                    boolean isPlayerOnline = Bukkit.getPlayer(playerUuid) != null;
-
-                    for (Home home : playerHomes.values()) {
-                        Location loc = home.getLocation();
-                        if (loc == null) continue;
-
-                        batchList.add(home);
-                        uuidList.add(playerUuid);
-
-                        if (isPlayerOnline) {
-                            this.homeCache.computeIfAbsent(playerUuid, k -> Collections.synchronizedMap(new LinkedHashMap<>())).put(home.getName().toLowerCase(), home);
-                        }
-
-                        migratedCount++;
-                    }
-                }
-
-                boolean dbSuccess = false;
-                if (!batchList.isEmpty()) {
-                    dbSuccess = databaseManager.executeBatchInsert(uuidList, batchList);
-                }
-
-                long duration = System.currentTimeMillis() - startTime;
-
-                if (dbSuccess) {
-                    plugin.getLogger().info("=== IMPORT Finished ===");
-                    plugin.getLogger().info("Imported: " + migratedCount + " homes.");
-                    plugin.getLogger().info("Time: " + duration + "ms");
-
-                    final int finalCount = migratedCount;
-                    FoliaManager.runGlobal(() -> {
-                        messageManager.sendMessage(sender, "&aImport was successful. " + finalCount + " homes imported.");
-                    });
-                } else {
-                    plugin.getLogger().severe("=== IMPORT FAILED DUE TO DATABASE ERROR ===");
-                    FoliaManager.runGlobal(() -> {
-                        messageManager.sendMessage(sender, "&cImport failed due to a database error. Check console.");
-                    });
-                }
-
-            } catch (IOException e) {
-                plugin.getLogger().severe("Error while reading file " + fileName + ": " + e.getMessage());
-                FoliaManager.runGlobal(() -> messageManager.sendMessage(sender, "&cImport was unsuccessful."));
-            }
-        });
-    }
 
 }
