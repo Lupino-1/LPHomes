@@ -190,39 +190,7 @@ public class DatabaseManager {
         });
     }
 
-    public boolean executeBatchInsert(List<UUID> uuids, List<Home> homes) {
-        String sql = "INSERT INTO lp_homes (uuid, home_name, world, x, y, z, yaw, pitch) VALUES (?, ?, ?, ?, ?, ?, ?, ?)";
 
-        try (Connection con = dataSource.getConnection();
-             PreparedStatement ps = con.prepareStatement(sql)) {
-
-            con.setAutoCommit(false);
-
-            for (int i = 0; i < homes.size(); i++) {
-                Home home = homes.get(i);
-                UUID uuid = uuids.get(i);
-
-                ps.setString(1, uuid.toString());
-                ps.setString(2, home.getName());
-                ps.setString(3, home.getWorldName());
-                ps.setDouble(4, home.getX());
-                ps.setDouble(5, home.getY());
-                ps.setDouble(6, home.getZ());
-                ps.setFloat(7, home.getYaw());
-                ps.setFloat(8, home.getPitch());
-
-                ps.addBatch();
-            }
-
-            ps.executeBatch();
-            con.commit();
-            return true;
-
-        } catch (SQLException e) {
-            plugin.getLogger().severe("Database error during batch insert: " + e.getMessage());
-            return false;
-        }
-    }
     public CompletableFuture<List<String>> fetchHomesNamesAsync(UUID uuid) {
         return CompletableFuture.supplyAsync(() -> {
             List<String> homeNames = new ArrayList<>();

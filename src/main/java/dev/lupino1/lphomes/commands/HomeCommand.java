@@ -42,10 +42,11 @@ public class HomeCommand implements CommandExecutor {
             return true;
         }
         int cooldown = plugin.getConfig().getInt("teleport-time");
+        boolean safeCheck = plugin.getConfig().getBoolean("check-for-safe-location",true);
         if (player.hasPermission("lphomes.admin")||player.hasPermission("lphomes.cooldown.bypass")){
             cooldown = 0;
         }
-        homesManager.teleportPlayer(player,home.getLocation(),cooldown,true);
+        homesManager.teleportPlayer(player,home.getLocation(),cooldown,safeCheck);
         return true;
     }
 }

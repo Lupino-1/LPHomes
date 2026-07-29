@@ -94,19 +94,6 @@ public class HomesCommand implements CommandExecutor {
 
                 });
                 return true;
-            case "migrate":
-                if(!hasPermission(commandSender,"migrate")) {
-                    messageManager.sendMessageFromConfig(commandSender, "no-perm");
-                    return true;
-                }
-                if(args.length<2){
-                    messageManager.sendMessageFromConfig(commandSender,"usage.migrate");
-                    return true;
-                }
-
-                homesManager.importFromJSON(commandSender,args[1]);
-
-                return true;
             case "confirm":
                 if(!(commandSender instanceof Player player)) return true;
 
