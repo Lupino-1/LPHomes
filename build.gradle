@@ -4,7 +4,7 @@ plugins {
     id 'io.github.goooler.shadow' version '8.1.8'
 }
 
-group = 'dev.rajce'
+group = 'dev.lupino1'
 version = '1.0'
 
 repositories {
@@ -55,11 +55,8 @@ tasks.jar.enabled = false
 
 def targetJavaVersion = 21
 java {
-    def javaVersion = JavaVersion.toVersion(targetJavaVersion)
-    sourceCompatibility = javaVersion
-    targetCompatibility = javaVersion
-    if (JavaVersion.current() < javaVersion) {
-        toolchain.languageVersion = JavaLanguageVersion.of(targetJavaVersion)
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(targetJavaVersion)
     }
 }
 

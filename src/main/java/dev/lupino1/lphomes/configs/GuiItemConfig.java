@@ -1,6 +1,5 @@
-package dev.rajce.ketchupHomes.configs;
+package dev.lupino1.lphomes.configs;
 
-import com.destroystokyo.paper.profile.PlayerProfile;
 import eu.okaeri.configs.OkaeriConfig;
 import eu.okaeri.configs.annotation.NameStrategy;
 import eu.okaeri.configs.annotation.Names;
@@ -11,8 +10,6 @@ import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.SkullMeta;
 import org.jetbrains.annotations.NotNull;
 
-import java.net.MalformedURLException;
-import java.net.URL;
 import java.util.*;
 
 @Names(strategy = NameStrategy.HYPHEN_CASE)

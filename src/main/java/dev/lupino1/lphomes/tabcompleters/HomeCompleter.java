@@ -1,6 +1,6 @@
-package dev.rajce.ketchupHomes.tabcompleters;
+package dev.lupino1.lphomes.tabcompleters;
 
-import dev.rajce.ketchupHomes.managers.HomesManager;
+import dev.lupino1.lphomes.managers.HomesManager;
 import lombok.RequiredArgsConstructor;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandSender;

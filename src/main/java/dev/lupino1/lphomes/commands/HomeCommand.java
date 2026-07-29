@@ -1,10 +1,9 @@
-package dev.rajce.ketchupHomes.commands;
+package dev.lupino1.lphomes.commands;
 
-import dev.rajce.ketchupHomes.KetchupHomes;
-import dev.rajce.ketchupHomes.folia.FoliaManager;
-import dev.rajce.ketchupHomes.managers.HomesManager;
-import dev.rajce.ketchupHomes.managers.MessageManager;
-import dev.rajce.ketchupHomes.models.Home;
+import dev.lupino1.lphomes.LPHomes;
+import dev.lupino1.lphomes.managers.HomesManager;
+import dev.lupino1.lphomes.managers.MessageManager;
+import dev.lupino1.lphomes.models.Home;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandExecutor;
 import org.bukkit.command.CommandSender;
@@ -15,13 +14,13 @@ import java.util.Map;
 
 public class HomeCommand implements CommandExecutor {
 
-    private final KetchupHomes plugin;
+    private final LPHomes plugin;
 
     private final MessageManager messageManager;
 
     private final HomesManager homesManager;
 
-    public HomeCommand(KetchupHomes plugin, HomesManager homesManager) {
+    public HomeCommand(LPHomes plugin, HomesManager homesManager) {
         this.plugin = plugin;
         this.messageManager = plugin.getMessageManager();
         this.homesManager = homesManager;
@@ -43,7 +42,7 @@ public class HomeCommand implements CommandExecutor {
             return true;
         }
         int cooldown = plugin.getConfig().getInt("teleport-time");
-        if (player.hasPermission("ketchuphomes.admin")||player.hasPermission("ketchuphomes.cooldown.bypass")){
+        if (player.hasPermission("lphomes.admin")||player.hasPermission("lphomes.cooldown.bypass")){
             cooldown = 0;
         }
         homesManager.teleportPlayer(player,home.getLocation(),cooldown,true);

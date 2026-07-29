@@ -1,4 +1,4 @@
-package dev.rajce.ketchupHomes.tabcompleters;
+package dev.lupino1.lphomes.tabcompleters;
 
 import org.bukkit.Bukkit;
 import org.bukkit.command.Command;
@@ -11,7 +11,7 @@ import org.jetbrains.annotations.Nullable;
 import java.util.ArrayList;
 import java.util.List;
 
-import static dev.rajce.ketchupHomes.commands.HomesCommand.hasPermission;
+import static dev.lupino1.lphomes.commands.HomesCommand.hasPermission;
 
 public class HomesCompleter implements TabCompleter {
 

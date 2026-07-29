@@ -1,22 +1,22 @@
-package dev.rajce.ketchupHomes;
+package dev.lupino1.lphomes;
 
-import dev.rajce.ketchupHomes.commands.DelHomeCommand;
-import dev.rajce.ketchupHomes.commands.HomeCommand;
-import dev.rajce.ketchupHomes.commands.HomesCommand;
-import dev.rajce.ketchupHomes.commands.SetHomeCommand;
-import dev.rajce.ketchupHomes.configs.ConfirmGuiConfig;
-import dev.rajce.ketchupHomes.configs.GuiConfig;
-import dev.rajce.ketchupHomes.folia.FoliaManager;
-import dev.rajce.ketchupHomes.listeners.PlayerJoinListener;
-import dev.rajce.ketchupHomes.listeners.PlayerLeaveListener;
-import dev.rajce.ketchupHomes.managers.DatabaseManager;
-import dev.rajce.ketchupHomes.managers.HomesManager;
-import dev.rajce.ketchupHomes.managers.MenuManager;
-import dev.rajce.ketchupHomes.managers.MessageManager;
-import dev.rajce.ketchupHomes.tabcompleters.DelHomeCompleter;
-import dev.rajce.ketchupHomes.tabcompleters.HomeCompleter;
-import dev.rajce.ketchupHomes.tabcompleters.HomesCompleter;
-import dev.rajce.ketchupHomes.tabcompleters.SetHomeCompleter;
+import dev.lupino1.lphomes.commands.DelHomeCommand;
+import dev.lupino1.lphomes.commands.HomeCommand;
+import dev.lupino1.lphomes.commands.HomesCommand;
+import dev.lupino1.lphomes.commands.SetHomeCommand;
+import dev.lupino1.lphomes.configs.ConfirmGuiConfig;
+import dev.lupino1.lphomes.configs.GuiConfig;
+import dev.lupino1.lphomes.folia.FoliaManager;
+import dev.lupino1.lphomes.listeners.PlayerJoinListener;
+import dev.lupino1.lphomes.listeners.PlayerLeaveListener;
+import dev.lupino1.lphomes.managers.DatabaseManager;
+import dev.lupino1.lphomes.managers.HomesManager;
+import dev.lupino1.lphomes.managers.MenuManager;
+import dev.lupino1.lphomes.managers.MessageManager;
+import dev.lupino1.lphomes.tabcompleters.DelHomeCompleter;
+import dev.lupino1.lphomes.tabcompleters.HomeCompleter;
+import dev.lupino1.lphomes.tabcompleters.HomesCompleter;
+import dev.lupino1.lphomes.tabcompleters.SetHomeCompleter;
 import eu.okaeri.configs.ConfigManager;
 import eu.okaeri.configs.yaml.bukkit.YamlBukkitConfigurer;
 import eu.okaeri.configs.yaml.bukkit.serdes.SerdesBukkit;
@@ -25,7 +25,7 @@ import org.bukkit.plugin.java.JavaPlugin;
 
 import java.io.File;
 
-public final class KetchupHomes extends JavaPlugin {
+public final class LPHomes extends JavaPlugin {
 
     private HomesManager homesManager;
     private DatabaseManager databaseManager;
@@ -51,12 +51,12 @@ public final class KetchupHomes extends JavaPlugin {
         getServer().getPluginManager().registerEvents(new PlayerLeaveListener(homesManager),this);
         getServer().getPluginManager().registerEvents(new PlayerJoinListener(homesManager),this);
 
-        getCommand("ketchuphomes").setExecutor(new HomesCommand(this,homesManager));
+        getCommand("lphomes").setExecutor(new HomesCommand(this,homesManager));
         getCommand("home").setExecutor(new HomeCommand(this,homesManager));
         getCommand("sethome").setExecutor(new SetHomeCommand(this,homesManager));
         getCommand("delhome").setExecutor(new DelHomeCommand(this,homesManager));
 
-        getCommand("ketchuphomes").setTabCompleter(new HomesCompleter());
+        getCommand("lphomes").setTabCompleter(new HomesCompleter());
         getCommand("home").setTabCompleter(new HomeCompleter(homesManager));
         getCommand("sethome").setTabCompleter(new SetHomeCompleter());
         getCommand("delhome").setTabCompleter(new DelHomeCompleter(homesManager));
@@ -96,7 +96,7 @@ public final class KetchupHomes extends JavaPlugin {
         }
     }
 
-    public static KetchupHomes getInstance(){
-        return getInstance();
+    public static LPHomes getInstance() {
+        return getPlugin(LPHomes.class);
     }
 }

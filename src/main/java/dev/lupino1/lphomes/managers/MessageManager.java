@@ -1,4 +1,4 @@
-package dev.rajce.ketchupHomes.managers;
+package dev.lupino1.lphomes.managers;
 
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.minimessage.MiniMessage;

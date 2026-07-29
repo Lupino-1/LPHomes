@@ -1,4 +1,4 @@
-package dev.rajce.ketchupHomes.folia;
+package dev.lupino1.lphomes.folia;
 
 import org.bukkit.Location;
 import org.bukkit.entity.Entity;

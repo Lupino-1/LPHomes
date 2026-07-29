@@ -1,11 +1,10 @@
-package dev.rajce.ketchupHomes.managers;
+package dev.lupino1.lphomes.managers;
 
-import dev.rajce.ketchupHomes.KetchupHomes;
-import dev.rajce.ketchupHomes.commands.HomesCommand;
-import dev.rajce.ketchupHomes.configs.ConfirmGuiConfig;
-import dev.rajce.ketchupHomes.configs.GuiConfig;
-import dev.rajce.ketchupHomes.folia.FoliaManager;
-import dev.rajce.ketchupHomes.models.Home;
+import dev.lupino1.lphomes.LPHomes;
+import dev.lupino1.lphomes.commands.HomesCommand;
+import dev.lupino1.lphomes.configs.ConfirmGuiConfig;
+import dev.lupino1.lphomes.configs.GuiConfig;
+import dev.lupino1.lphomes.folia.FoliaManager;
 import dev.triumphteam.gui.builder.item.ItemBuilder;
 import dev.triumphteam.gui.guis.Gui;
 import dev.triumphteam.gui.guis.GuiItem;
@@ -25,9 +24,9 @@ public class MenuManager {
 
     private final MessageManager messageManager;
     private final HomesManager homesManager;
-    private final KetchupHomes plugin;
+    private final LPHomes plugin;
 
-    public MenuManager(MessageManager messageManager, HomesManager homesManager, KetchupHomes plugin) {
+    public MenuManager(MessageManager messageManager, HomesManager homesManager, LPHomes plugin) {
         this.messageManager = messageManager;
         this.homesManager = homesManager;
         this.plugin = plugin;
@@ -213,7 +212,7 @@ public class MenuManager {
                             }
                             int cooldown = plugin.getConfig().getInt("teleport-time");
                             boolean safeCheck = plugin.getConfig().getBoolean("check-for-safe-location",true);
-                            if (viewer.hasPermission("ketchuphomes.admin") || viewer.hasPermission("ketchuphomes.cooldown.bypass")) {
+                            if (viewer.hasPermission("lphomes.admin") || viewer.hasPermission("lphomes.cooldown.bypass")) {
                                 cooldown = 0;
                             }
                             homesManager.teleportPlayer(viewer, home.getLocation(), cooldown,safeCheck);

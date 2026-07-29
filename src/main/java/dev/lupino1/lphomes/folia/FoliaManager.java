@@ -1,4 +1,4 @@
-package dev.rajce.ketchupHomes.folia;
+package dev.lupino1.lphomes.folia;
 
 import io.papermc.paper.threadedregions.scheduler.ScheduledTask;
 import org.bukkit.Bukkit;

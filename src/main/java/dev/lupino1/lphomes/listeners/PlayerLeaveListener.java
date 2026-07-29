@@ -1,6 +1,6 @@
-package dev.rajce.ketchupHomes.listeners;
+package dev.lupino1.lphomes.listeners;
 
-import dev.rajce.ketchupHomes.managers.HomesManager;
+import dev.lupino1.lphomes.managers.HomesManager;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;

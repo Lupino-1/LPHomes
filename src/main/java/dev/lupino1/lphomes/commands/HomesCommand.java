@@ -1,19 +1,12 @@
-package dev.rajce.ketchupHomes.commands;
+package dev.lupino1.lphomes.commands;
 
-import dev.rajce.ketchupHomes.KetchupHomes;
-import dev.rajce.ketchupHomes.configs.GuiConfig;
-import dev.rajce.ketchupHomes.folia.FoliaManager;
-import dev.rajce.ketchupHomes.managers.HomesManager;
-import dev.rajce.ketchupHomes.managers.MenuManager;
-import dev.rajce.ketchupHomes.managers.MessageManager;
-import dev.triumphteam.gui.builder.item.ItemBuilder;
-import dev.triumphteam.gui.guis.Gui;
-import dev.triumphteam.gui.guis.GuiItem;
-import dev.triumphteam.gui.guis.PaginatedGui;
-import net.kyori.adventure.text.Component;
+import dev.lupino1.lphomes.LPHomes;
+import dev.lupino1.lphomes.folia.FoliaManager;
+import dev.lupino1.lphomes.managers.HomesManager;
+import dev.lupino1.lphomes.managers.MenuManager;
+import dev.lupino1.lphomes.managers.MessageManager;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
-import org.bukkit.Material;
 import org.bukkit.OfflinePlayer;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandExecutor;
@@ -22,13 +15,13 @@ import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
 
 public class HomesCommand implements CommandExecutor {
-    private final KetchupHomes plugin;
+    private final LPHomes plugin;
     private final HomesManager homesManager;
     private final MessageManager messageManager;
     private final MenuManager menuManager;
 
 
-    public HomesCommand(KetchupHomes plugin, HomesManager homesManager) {
+    public HomesCommand(LPHomes plugin, HomesManager homesManager) {
         this.plugin = plugin;
         this.homesManager = homesManager;
         this.messageManager = plugin.getMessageManager();
@@ -124,7 +117,7 @@ public class HomesCommand implements CommandExecutor {
 
                 if(homesManager.getHomeConfirm().getOrDefault(player.getUniqueId(),null)!=null){
                     int cooldown = plugin.getConfig().getInt("teleport-time");
-                    if (player.hasPermission("ketchuphomes.admin") || player.hasPermission("ketchuphomes.cooldown.bypass")) {
+                    if (player.hasPermission("lphomes.admin") || player.hasPermission("lphomes.cooldown.bypass")) {
                         cooldown = 0;
                     }
                     Location location = homesManager.getHomeConfirm().remove(player.getUniqueId());
@@ -141,10 +134,10 @@ public class HomesCommand implements CommandExecutor {
         return true;
     }
     public static boolean hasPermission(Player player, String command) {
-        return player.hasPermission("ketchuphomes.command." + command) || player.hasPermission("ketchuphomes.admin");
+        return player.hasPermission("lphomes.command." + command) || player.hasPermission("lphomes.admin");
     }
     public static boolean hasPermission(CommandSender sender, String command) {
-        return sender.hasPermission("ketchuphomes.command." + command) || sender.hasPermission("ketchuphomes.admin");
+        return sender.hasPermission("lphomes.command." + command) || sender.hasPermission("lphomes.admin");
     }
 
 }

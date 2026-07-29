@@ -1,9 +1,8 @@
-package dev.rajce.ketchupHomes.commands;
+package dev.lupino1.lphomes.commands;
 
-import dev.rajce.ketchupHomes.KetchupHomes;
-import dev.rajce.ketchupHomes.managers.HomesManager;
-import dev.rajce.ketchupHomes.managers.MessageManager;
-import lombok.RequiredArgsConstructor;
+import dev.lupino1.lphomes.LPHomes;
+import dev.lupino1.lphomes.managers.HomesManager;
+import dev.lupino1.lphomes.managers.MessageManager;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandExecutor;
 import org.bukkit.command.CommandSender;
@@ -15,11 +14,11 @@ import java.util.Map;
 
 public class DelHomeCommand implements CommandExecutor {
 
-    private final KetchupHomes plugin;
+    private final LPHomes plugin;
     private final HomesManager homesManager;
     private final MessageManager messageManager;
 
-    public DelHomeCommand(KetchupHomes plugin, HomesManager homesManager) {
+    public DelHomeCommand(LPHomes plugin, HomesManager homesManager) {
         this.plugin = plugin;
         this.homesManager = homesManager;
         this.messageManager = plugin.getMessageManager();

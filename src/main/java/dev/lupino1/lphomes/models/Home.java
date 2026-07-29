@@ -1,4 +1,4 @@
-package dev.rajce.ketchupHomes.models;
+package dev.lupino1.lphomes.models;
 
 import lombok.Getter;
 import lombok.AllArgsConstructor;

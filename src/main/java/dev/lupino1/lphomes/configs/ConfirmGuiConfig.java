@@ -1,4 +1,4 @@
-package dev.rajce.ketchupHomes.configs;
+package dev.lupino1.lphomes.configs;
 
 import eu.okaeri.configs.OkaeriConfig;
 import eu.okaeri.configs.annotation.NameStrategy;

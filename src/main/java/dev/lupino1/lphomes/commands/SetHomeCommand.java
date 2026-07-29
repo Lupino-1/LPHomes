@@ -1,9 +1,8 @@
-package dev.rajce.ketchupHomes.commands;
+package dev.lupino1.lphomes.commands;
 
-import dev.rajce.ketchupHomes.KetchupHomes;
-import dev.rajce.ketchupHomes.managers.HomesManager;
-import dev.rajce.ketchupHomes.managers.MessageManager;
-import lombok.RequiredArgsConstructor;
+import dev.lupino1.lphomes.LPHomes;
+import dev.lupino1.lphomes.managers.HomesManager;
+import dev.lupino1.lphomes.managers.MessageManager;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandExecutor;
 import org.bukkit.command.CommandSender;
@@ -11,16 +10,15 @@ import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.Map;
-import java.util.concurrent.CompletableFuture;
 
 
 public class SetHomeCommand implements CommandExecutor {
 
-    private final KetchupHomes plugin;
+    private final LPHomes plugin;
     private final HomesManager homesManager;
     private final MessageManager messageManager;
 
-    public SetHomeCommand(KetchupHomes plugin, HomesManager homesManager) {
+    public SetHomeCommand(LPHomes plugin, HomesManager homesManager) {
         this.plugin = plugin;
         this.homesManager = homesManager;
         this.messageManager = plugin.getMessageManager();

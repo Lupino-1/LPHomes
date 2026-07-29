@@ -1,50 +1,52 @@
-name: KetchupHomes
+name: LPHomes
 version: '1.0'
-main: dev.rajce.ketchupHomes.KetchupHomes
+main: dev.lupino1.lphomes.LPHomes
 api-version: '1.21'
 authors: [ Lupino1 ]
 folia-supported: true
 description: Simple and friendly plugin for homes
 commands:
   delhome:
-    permission: ketchuphomes.command.delhome
+    permission: lphomes.command.delhome
 
   sethome:
-    permission: ketchuphomes.command.sethome
+    permission: lphomes.command.sethome
 
-  ketchuphomes:
+  lphomes:
     aliases:
       - homes
   home:
-    permission: ketchuphomes.command.home
+    permission: lphomes.command.home
 permissions:
-  ketchuphomes.cooldown.bypass:
+  lphomes.cooldown.bypass:
     default: op
-  ketchuphomes.admin:
+  lphomes.admin:
     default: op
-  ketchuphomes.command.sethome:
+  lphomes.command.sethome:
     default: not op
-  ketchuphomes.command.delhome:
+  lphomes.command.delhome:
     default: not op
-  ketchuphomes.command.reload:
+  lphomes.command.reload:
     default: op
-  ketchuphomes.command.home:
+  lphomes.command.home:
     default: not op
-  ketchuphomes.command.homes:
+  lphomes.command.homes:
     default: not op
-  ketchuphomes.command.migrate:
+  lphomes.command.migrate:
     default: op
-  ketchuphomes.command.homes.others.teleport:
+  lphomes.command.homes.others.teleport:
     default: op
-  ketchuphomes.command.homes.others.delete:
+  lphomes.command.homes.others.delete:
     default: op
-  ketchuphomes.command.homes.others:
+  lphomes.command.homes.others:
     default: op
-  ketchuphomes.limit.1:
+  lphomes.command.confirm:
     default: op
-  ketchuphomes.limit.3:
+  lphomes.limit.1:
     default: op
-  ketchuphomes.limit.5:
+  lphomes.limit.3:
     default: op
-  ketchuphomes.limit.10:
+  lphomes.limit.5:
+    default: op
+  lphomes.limit.10:
     default: op

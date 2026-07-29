@@ -1,4 +1,4 @@
-package dev.rajce.ketchupHomes.tabcompleters;
+package dev.lupino1.lphomes.tabcompleters;
 
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandSender;

@@ -1,10 +1,9 @@
-package dev.rajce.ketchupHomes.managers;
+package dev.lupino1.lphomes.managers;
 
 import com.zaxxer.hikari.HikariConfig;
 import com.zaxxer.hikari.HikariDataSource;
-import dev.rajce.ketchupHomes.KetchupHomes;
-import dev.rajce.ketchupHomes.models.Home;
-import org.bukkit.plugin.java.JavaPlugin;
+import dev.lupino1.lphomes.LPHomes;
+import dev.lupino1.lphomes.models.Home;
 import org.slf4j.Logger;
 
 import java.io.File;
@@ -14,11 +13,11 @@ import java.util.concurrent.CompletableFuture;
 
 public class DatabaseManager {
 
-    private final KetchupHomes plugin;
+    private final LPHomes plugin;
     private final Logger logger;
     private HikariDataSource dataSource;
 
-    public DatabaseManager(KetchupHomes plugin) {
+    public DatabaseManager(LPHomes plugin) {
         this.plugin = plugin;
         this.logger = plugin.getSLF4JLogger();
         initialize();
@@ -72,7 +71,7 @@ public class DatabaseManager {
 
         config.setMaximumPoolSize(10);
         config.setConnectionTimeout(5000);
-        config.setPoolName("KetchupHomes-MariaDB");
+        config.setPoolName("LpHomes-MariaDB");
 
         this.dataSource = new HikariDataSource(config);
     }
@@ -84,7 +83,7 @@ public class DatabaseManager {
         config.setJdbcUrl("jdbc:sqlite:" + dbFile.getAbsolutePath());
         config.setDriverClassName("org.sqlite.JDBC");
         config.setMaximumPoolSize(1);
-        config.setPoolName("KetchupHomes-SQLite");
+        config.setPoolName("LpHomes-SQLite");
 
         this.dataSource = new HikariDataSource(config);
     }
@@ -95,7 +94,7 @@ public class DatabaseManager {
         String autoInc = isRemote ? "INT AUTO_INCREMENT PRIMARY KEY" : "INTEGER PRIMARY KEY AUTOINCREMENT";
         String uuidType = isRemote ? "VARCHAR(36)" : "TEXT";
 
-        String sql = "CREATE TABLE IF NOT EXISTS ketchup_homes (" +
+        String sql = "CREATE TABLE IF NOT EXISTS lp_homes (" +
                 "id " + autoInc + "," +
                 "uuid " + uuidType + " NOT NULL," +
                 "home_name VARCHAR(64) NOT NULL," +
@@ -119,7 +118,7 @@ public class DatabaseManager {
     public CompletableFuture<Map<String, Home>> loadHomesAsync(UUID uuid) {
         return CompletableFuture.supplyAsync(() -> {
             Map<String, Home> homes = new LinkedHashMap<>();
-            String sql = "SELECT * FROM ketchup_homes WHERE uuid = ? ORDER BY id ASC";
+            String sql = "SELECT * FROM lp_homes WHERE uuid = ? ORDER BY id ASC";
 
             try (Connection conn = dataSource.getConnection();
                  PreparedStatement ps = conn.prepareStatement(sql)) {
@@ -150,7 +149,7 @@ public class DatabaseManager {
     public CompletableFuture<Boolean> saveHomeAsync(UUID uuid, Home home) {
         return CompletableFuture.supplyAsync(() -> {
 
-            String sql = "INSERT INTO ketchup_homes (uuid, home_name, world, x, y, z, yaw, pitch) VALUES (?, ?, ?, ?, ?, ?, ?, ?)";
+            String sql = "INSERT INTO lp_homes (uuid, home_name, world, x, y, z, yaw, pitch) VALUES (?, ?, ?, ?, ?, ?, ?, ?)";
 
             try (Connection conn = dataSource.getConnection();
                  PreparedStatement ps = conn.prepareStatement(sql)) {
@@ -175,7 +174,7 @@ public class DatabaseManager {
 
     public CompletableFuture<Boolean> deleteHomeAsync(UUID uuid, String homeName) {
         return CompletableFuture.supplyAsync(() -> {
-            String sql = "DELETE FROM ketchup_homes WHERE uuid = ? AND home_name = ?";
+            String sql = "DELETE FROM lp_homes WHERE uuid = ? AND home_name = ?";
             try (Connection conn = dataSource.getConnection();
                  PreparedStatement ps = conn.prepareStatement(sql)) {
 
@@ -192,7 +191,7 @@ public class DatabaseManager {
     }
 
     public boolean executeBatchInsert(List<UUID> uuids, List<Home> homes) {
-        String sql = "INSERT INTO ketchup_homes (uuid, home_name, world, x, y, z, yaw, pitch) VALUES (?, ?, ?, ?, ?, ?, ?, ?)";
+        String sql = "INSERT INTO lp_homes (uuid, home_name, world, x, y, z, yaw, pitch) VALUES (?, ?, ?, ?, ?, ?, ?, ?)";
 
         try (Connection con = dataSource.getConnection();
              PreparedStatement ps = con.prepareStatement(sql)) {
@@ -227,7 +226,7 @@ public class DatabaseManager {
     public CompletableFuture<List<String>> fetchHomesNamesAsync(UUID uuid) {
         return CompletableFuture.supplyAsync(() -> {
             List<String> homeNames = new ArrayList<>();
-            String sql = "SELECT home_name FROM ketchup_homes WHERE uuid = ? ORDER BY id ASC";
+            String sql = "SELECT home_name FROM lp_homes WHERE uuid = ? ORDER BY id ASC";
 
             try (Connection conn = dataSource.getConnection();
                  PreparedStatement ps = conn.prepareStatement(sql)) {
@@ -247,7 +246,7 @@ public class DatabaseManager {
 
     public CompletableFuture<Home> fetchHomeAsync(UUID uuid, String homeName) {
         return CompletableFuture.supplyAsync(() -> {
-            String sql = "SELECT * FROM ketchup_homes WHERE uuid = ? AND home_name = ? ORDER BY id ASC";
+            String sql = "SELECT * FROM lp_homes WHERE uuid = ? AND home_name = ? ORDER BY id ASC";
 
             try (Connection conn = dataSource.getConnection();
                  PreparedStatement ps = conn.prepareStatement(sql)) {

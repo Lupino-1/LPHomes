@@ -1,14 +1,13 @@
-package dev.rajce.ketchupHomes.managers;
+package dev.lupino1.lphomes.managers;
 
 import com.google.common.reflect.TypeToken;
 import com.google.gson.Gson;
-import dev.rajce.ketchupHomes.KetchupHomes;
-import dev.rajce.ketchupHomes.folia.FoliaManager;
-import dev.rajce.ketchupHomes.folia.FoliaRunnable;
-import dev.rajce.ketchupHomes.folia.TaskWrapper;
-import dev.rajce.ketchupHomes.models.Home;
+import dev.lupino1.lphomes.LPHomes;
+import dev.lupino1.lphomes.folia.FoliaManager;
+import dev.lupino1.lphomes.folia.FoliaRunnable;
+import dev.lupino1.lphomes.folia.TaskWrapper;
+import dev.lupino1.lphomes.models.Home;
 import lombok.Getter;
-import lombok.RequiredArgsConstructor;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.block.Block;
@@ -26,7 +25,7 @@ import java.util.concurrent.ConcurrentHashMap;
 
 public class HomesManager {
 
-    private final KetchupHomes plugin;
+    private final LPHomes plugin;
     @Getter
     private final DatabaseManager databaseManager;
 
@@ -38,7 +37,7 @@ public class HomesManager {
 
     private final Gson gson = new Gson();
 
-    public HomesManager(KetchupHomes plugin, DatabaseManager databaseManager) {
+    public HomesManager(LPHomes plugin, DatabaseManager databaseManager) {
         this.plugin = plugin;
         this.databaseManager = databaseManager;
         this.messageManager = plugin.getMessageManager();
@@ -119,9 +118,9 @@ public class HomesManager {
         Player player = Bukkit.getPlayer(uuid);
         if( player ==null) return plugin.getConfig().getLong("default-limit");
 
-        String prefix = "ketchuphomes.limit.";
+        String prefix = "lphomes.limit.";
 
-        if(player.hasPermission("*")||player.hasPermission("ketchuphomes.admin"))return Integer.MAX_VALUE;
+        if(player.hasPermission("*")||player.hasPermission("lphomes.admin"))return Integer.MAX_VALUE;
 
         return player.getEffectivePermissions().stream()
                 .map(perm -> perm.getPermission().toLowerCase())
