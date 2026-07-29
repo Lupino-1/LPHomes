@@ -8,11 +8,10 @@ description: Simple and friendly plugin for homes
 commands:
   delhome:
     permission: lphomes.command.delhome
-
   sethome:
     permission: lphomes.command.sethome
-
   lphomes:
+    permission: lphomes.command.homes
     aliases:
       - homes
   home:
@@ -23,15 +22,15 @@ permissions:
   lphomes.admin:
     default: op
   lphomes.command.sethome:
-    default: not op
+    default: true
   lphomes.command.delhome:
-    default: not op
+    default: true
   lphomes.command.reload:
     default: op
   lphomes.command.home:
-    default: not op
+    default: true
   lphomes.command.homes:
-    default: not op
+    default: true
   lphomes.command.homes.others.teleport:
     default: op
   lphomes.command.homes.others.delete:
@@ -39,7 +38,7 @@ permissions:
   lphomes.command.homes.others:
     default: op
   lphomes.command.confirm:
-    default: op
+    default: true
   lphomes.limit.1:
     default: op
   lphomes.limit.3:

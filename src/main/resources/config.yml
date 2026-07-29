@@ -2,7 +2,7 @@ teleport-time: 5
 default-limit: 2
 check-for-safe-location: true
 
-use-remote-database: true
+use-remote-database: false
 
 database:
   hostname: "127.0.0.1"
