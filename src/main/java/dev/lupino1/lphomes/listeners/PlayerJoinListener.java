@@ -4,6 +4,7 @@ import dev.lupino1.lphomes.managers.HomesManager;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
+import org.bukkit.event.block.BlockPistonExtendEvent;
 import org.bukkit.event.player.PlayerJoinEvent;
 
 public class PlayerJoinListener implements Listener {
@@ -19,5 +20,8 @@ public class PlayerJoinListener implements Listener {
 
         homesManager.loadPlayer(player.getUniqueId());
     }
+
+
+
 
 }

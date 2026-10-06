@@ -69,7 +69,7 @@ public class HomesCommand implements CommandExecutor {
 
 
             case "reload":
-                if(!hasPermission(commandSender,"homes.others")) {
+                if(!hasPermission(commandSender,"reload")) {
                     messageManager.sendMessageFromConfig(commandSender, "no-perm");
                     return true;
                 }

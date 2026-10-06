@@ -16,6 +16,7 @@ public class GuiConfig extends OkaeriConfig {
     private int rows = 6;
     private Map<String, GuiItemConfig> items = new LinkedHashMap<>();
 
+
     public GuiConfig() {
         GuiItemConfig background = new GuiItemConfig();
         background.setMaterial("GRAY_STAINED_GLASS_PANE");
